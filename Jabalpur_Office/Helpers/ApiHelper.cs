@@ -1192,6 +1192,21 @@ namespace Jabalpur_Office.Helpers
             return p;
         }
 
+        public static string GetSetContextInfoSql(string userId)
+        {
+            return $@"
+                DECLARE @uid VARBINARY(128);
+                
+                SET @uid =CONVERT(VARBINARY(128), CONVERT(VARCHAR(128), {SqlLiteral(userId)}));;
+                
+                SET CONTEXT_INFO @uid;
+              ";
+        }
+
+        private static string SqlLiteral(string value)
+        {
+            return "N'" + value.Replace("'", "''") + "'";
+        }
 
 
     }
