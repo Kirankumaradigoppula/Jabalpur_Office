@@ -611,14 +611,14 @@ namespace Jabalpur_Office.Controllers
                     var flatMenuList = dt.AsEnumerable()
                         .Select(r => new MenuItem
                         {
-                            MENU_MAS_ID = (flag == "USER_MENU_LIST" || flag == "USER_MENU_RIGHTS") ? r["MENU_MAS_ID"].ToString() : null,
-                            MENUID = (flag == "USER_MENU_LIST" || flag == "USER_MENU_RIGHTS") ? r["MENUID"].ToString() : null,
-                            MENUNM = (flag == "USER_MENU_LIST" || flag == "USER_MENU_RIGHTS") ? r["MENUNM"].ToString() : null,
-                            MENUGROUP = (flag == "USER_MENU_LIST" || flag == "USER_MENU_RIGHTS") ? r["MENUGROUP"].ToString() : null,
-                            PARENTID = (flag == "USER_MENU_LIST" || flag == "USER_MENU_RIGHTS") ? r["PARENTID"]?.ToString() : null,
-                            PARENTMENU = (flag == "USER_MENU_LIST" || flag == "USER_MENU_RIGHTS") ? r["PARENTMENU"]?.ToString() : null,
-                            PATH = (flag == "USER_MENU_LIST") ? r["PATH"]?.ToString() : null,
-                            ICON = (flag == "USER_MENU_LIST" || flag == "USER_MENU_RIGHTS") ? r["ICON"]?.ToString() : null,
+                            MENU_MAS_ID = (flag == "USER_MENU_LIST" || flag == "USER_MENU_RIGHTS") ? r["MENU_MAS_ID"]?.ToString() ?? "" : "",// : null,
+                            MENUID = (flag == "USER_MENU_LIST" || flag == "USER_MENU_RIGHTS") ? r["MENUID"].ToString() ?? "" : "",//  : null,
+                            MENUNM = (flag == "USER_MENU_LIST" || flag == "USER_MENU_RIGHTS") ? r["MENUNM"].ToString() ?? "" : "",//  : null,
+                            MENUGROUP = (flag == "USER_MENU_LIST" || flag == "USER_MENU_RIGHTS") ? r["MENUGROUP"].ToString() ?? "" : "",//  : null,
+                            PARENTID = (flag == "USER_MENU_LIST" || flag == "USER_MENU_RIGHTS") ? r["PARENTID"]?.ToString() ?? "" : "",//  : null,
+                            PARENTMENU = (flag == "USER_MENU_LIST" || flag == "USER_MENU_RIGHTS") ? r["PARENTMENU"]?.ToString() ?? "" : "",// : null,
+                            PATH = (flag == "USER_MENU_LIST") ? r["PATH"]?.ToString() ?? "" : "",// : null,
+                            ICON = (flag == "USER_MENU_LIST" || flag == "USER_MENU_RIGHTS") ? r["ICON"]?.ToString() ?? "" : "",// : null,
                             MENU_HAS_ACCESS = ( flag == "USER_MENU_RIGHTS") ? Convert.ToInt32(r["MENU_HAS_ACCESS"]) : 0,
                             //28072026
                             CAN_CREATE = (flag == "USER_MENU_RIGHTS") ? Convert.ToInt32(r["CAN_CREATE"]) : 0,
@@ -629,11 +629,11 @@ namespace Jabalpur_Office.Controllers
                             C_USER_ACCESS = (flag == "USER_MENU_RIGHTS") ? Convert.ToInt32(r["C_USER_ACCESS"]) : 0,
                             U_USER_ACCESS = (flag == "USER_MENU_RIGHTS") ? Convert.ToInt32(r["U_USER_ACCESS"]) : 0,
                             D_USER_ACCESS = (flag == "USER_MENU_RIGHTS") ? Convert.ToInt32(r["D_USER_ACCESS"]) : 0,
-                            ID = (flag == "USER_MENU_RIGHTS") ? r["ID"]?.ToString() : null,
-                            MENU_RIGHT_ID = (flag == "USER_MENU_RIGHTS") ? r["MENU_RIGHT_ID"]?.ToString() : null,
+                            ID = (flag == "USER_MENU_RIGHTS") ? r["ID"]?.ToString() ?? "" : "",// : null,
+                            MENU_RIGHT_ID = (flag == "USER_MENU_RIGHTS") ? r["MENU_RIGHT_ID"]?.ToString() ?? "" : "",// : null,
                             STATUS = r["STATUS"].ToString() == "Y",
                             LEVEL = Convert.ToInt32(r["LEVEL"]),
-                            HierarchyPath = r["HierarchyPath"].ToString()
+                            HierarchyPath = r["HierarchyPath"].ToString() ?? ""
                         })
                         .ToList();
 
@@ -790,59 +790,71 @@ namespace Jabalpur_Office.Controllers
 
         //6.
 
+        //[HttpPost("GetConstructionWorkDetails")]
+        //[CheckMenuAccess("VIEW")]
+        //public IActionResult GetConstructionWorkDetails([FromBody] object input)
+        //{
+        //    return Ok(ExecuteWithHandling(() =>
+        //    {
+        //        var (outObj, rawData) = PrepareWrapperAndData<WrapperListData>(input ?? new { });
+
+        //        var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
+        //        var filterKeys = ApiHelper.GetFilteredKeys(data);
+
+        //        // Extract search, paging
+        //        var (pSearch, pageIndex, pageSize) = ApiHelper.GetSearchAndPagingObject(data);
+
+        //        // Step 2: Build SQL parameters (advanced dynamic approach)
+        //        var (paramList, pStatus, pMsg, pTotalCount, pWhere) = SqlParamBuilderWithAdvanced.BuildAdvanced(
+        //            data: data,
+        //            keys: filterKeys,
+        //            mpSeatId: pJWT_MP_SEAT_ID,
+        //            includeTotalCount: true,
+        //            includeWhere: true,
+        //            pageIndex: pageIndex,
+        //            pageSize: pageSize
+        //        );
+
+        //        //DataTable dt = _core.ExecProcdt("ReactConstructionWorkDetails", paramList.ToArray());
+        //        //ApiHelper.SetDataTableListOutput(dt, outObj);
+
+        //        DataSet ds = _core.ExecProcDs("ReactConstructionWorkDetails", paramList.ToArray());
+
+        //        DataTable dt = (ds != null && ds.Tables.Count > 0) ? ds.Tables[0] : new DataTable();
+        //        ApiHelper.SetDataTableListOutput(dt, outObj); //ds.Tables[0]
+        //        SetOutput(pStatus, pMsg, outObj);
+
+        //        // COLUMN LIST (Table 1)
+        //        if (ds != null && ds.Tables.Count > 1 && ds.Tables[1] != null && ds.Tables[1].Rows.Count > 0)
+        //        {
+        //            outObj.ExtraData["COLUMN_LIST"] =
+        //               ds.Tables[1].Rows[0]["COLUMN_JSON"]?.ToString() ?? "[]";
+        //        }
+
+        //        // ✅ Apply pagination only if both values are set
+        //        if (pTotalCount != null && pageIndex.HasValue && pageSize.HasValue)
+        //        {
+        //            PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString() ?? "0", pageIndex.Value, pageSize.Value);
+        //        }
+
+        //        return outObj;
+
+        //    }, nameof(GetConstructionWorkDetails), out _, skipTokenCheck: false));
+
+
+        //}
+
         [HttpPost("GetConstructionWorkDetails")]
         [CheckMenuAccess("VIEW")]
         public IActionResult GetConstructionWorkDetails([FromBody] object input)
         {
             return Ok(ExecuteWithHandling(() =>
             {
-                var (outObj, rawData) = PrepareWrapperAndData<WrapperListData>(input ?? new { });
-
-                var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
-                var filterKeys = ApiHelper.GetFilteredKeys(data);
-
-                // Extract search, paging
-                var (pSearch, pageIndex, pageSize) = ApiHelper.GetSearchAndPagingObject(data);
-
-                // Step 2: Build SQL parameters (advanced dynamic approach)
-                var (paramList, pStatus, pMsg, pTotalCount, pWhere) = SqlParamBuilderWithAdvanced.BuildAdvanced(
-                    data: data,
-                    keys: filterKeys,
-                    mpSeatId: pJWT_MP_SEAT_ID,
-                    includeTotalCount: true,
-                    includeWhere: true,
-                    pageIndex: pageIndex,
-                    pageSize: pageSize
-                );
-
-                //DataTable dt = _core.ExecProcdt("ReactConstructionWorkDetails", paramList.ToArray());
-                //ApiHelper.SetDataTableListOutput(dt, outObj);
-
-                DataSet ds = _core.ExecProcDs("ReactConstructionWorkDetails", paramList.ToArray());
-
-                DataTable dt = (ds != null && ds.Tables.Count > 0) ? ds.Tables[0] : new DataTable();
-                ApiHelper.SetDataTableListOutput(dt, outObj); //ds.Tables[0]
-                SetOutput(pStatus, pMsg, outObj);
-
-                // COLUMN LIST (Table 1)
-                if (ds != null && ds.Tables.Count > 1 && ds.Tables[1] != null && ds.Tables[1].Rows.Count > 0)
-                {
-                    outObj.ExtraData["COLUMN_LIST"] =
-                       ds.Tables[1].Rows[0]["COLUMN_JSON"]?.ToString() ?? "[]";
-                }
-
-                // ✅ Apply pagination only if both values are set
-                if (pTotalCount != null && pageIndex.HasValue && pageSize.HasValue)
-                {
-                    PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString() ?? "0", pageIndex.Value, pageSize.Value);
-                }
-
-                return outObj;
+                return ExecuteUniversalList(input, "ReactConstructionWorkDetails");
 
             }, nameof(GetConstructionWorkDetails), out _, skipTokenCheck: false));
-
-
         }
+
 
         //7 19082026_1
         [HttpPost("GetConstructionFormFieldDetails")]
@@ -1159,7 +1171,16 @@ namespace Jabalpur_Office.Controllers
                                     relativePath = $"image/MP_{pJWT_MP_SEAT_ID}/Inspection/{cwCodeValue}/{FileName}";
                                 }
 
-                                string vQryUpdateStatus = $"UPDATE CONSTRUCTION_DOCUMENT_MASTER SET FILE_NAME='"+FileName+"' ,FILE_PATH='"+ relativePath + "' WHERE MP_SEAT_ID='"+ pJWT_MP_SEAT_ID + "' AND DOC_MAS_ID='"+ outObj.RetID + "' ";
+                                string userId = pJWT_USERID.ToString();
+
+                                string vQryUpdateStatus = $@"
+                                        {ApiHelper.GetSetContextInfoSql(userId)}
+
+                                    UPDATE CONSTRUCTION_DOCUMENT_MASTER SET 
+                                           FILE_NAME={SqlLiteral(FileName)},
+                                           FILE_PATH={SqlLiteral(relativePath)}
+                                     WHERE MP_SEAT_ID={SqlLiteral(pJWT_MP_SEAT_ID.ToString())} 
+                                           AND DOC_MAS_ID='" + outObj.RetID + "' ";
                                 _core.ExecNonQuery(vQryUpdateStatus);
                             }
                         }
@@ -1414,46 +1435,99 @@ namespace Jabalpur_Office.Controllers
 
         
 
+        //[HttpPost("GetConstructionInspectionDetails")]
+        //[CheckMenuAccess("VIEW")]
+        //public  IActionResult GetConstructionInspectionDetails([FromBody] object input)
+        //{
+        //    return Ok(ExecuteWithHandling(() =>
+        //    {
+        //        var (outObj, rawData) = PrepareWrapperAndData<WrapperListData>(input ?? new { });
+
+        //        var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
+        //        var filterKeys = ApiHelper.GetFilteredKeys(data);
+
+        //        // Extract search, paging
+        //        var (pSearch, pageIndex, pageSize) = ApiHelper.GetSearchAndPagingObject(data);
+
+        //        // Step 2: Build SQL parameters (advanced dynamic approach)
+        //        var (paramList, pStatus, pMsg, pTotalCount, pWhere) = SqlParamBuilderWithAdvanced.BuildAdvanced(
+        //            data: data,
+        //            keys: filterKeys,
+        //            mpSeatId: pJWT_MP_SEAT_ID,
+        //            includeTotalCount: true,
+        //            includeWhere: true,
+        //            pageIndex: pageIndex,
+        //            pageSize: pageSize
+        //        );
+
+        //        DataTable dt = _core.ExecProcDt("ReactConstructionInspectionDetails", paramList.ToArray());
+        //        ApiHelper.SetDataTableListOutput(dt, outObj);
+        //        SetOutput(pStatus, pMsg, outObj);
+
+        //        // ✅ Apply pagination only if both values are set
+        //        if (pTotalCount != null && pageIndex.HasValue && pageSize.HasValue)
+        //        {
+        //            PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString() ?? "0", pageIndex.Value, pageSize.Value);
+        //        }
+
+        //        return outObj;
+
+        //    }, nameof(GetConstructionInspectionDetails), out _, skipTokenCheck: false));
+
+        //}
+
         [HttpPost("GetConstructionInspectionDetails")]
         [CheckMenuAccess("VIEW")]
-        public  IActionResult GetConstructionInspectionDetails([FromBody] object input)
+        public IActionResult GetConstructionInspectionDetails([FromBody] object input)
         {
             return Ok(ExecuteWithHandling(() =>
             {
-                var (outObj, rawData) = PrepareWrapperAndData<WrapperListData>(input ?? new { });
-
-                var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
-                var filterKeys = ApiHelper.GetFilteredKeys(data);
-
-                // Extract search, paging
-                var (pSearch, pageIndex, pageSize) = ApiHelper.GetSearchAndPagingObject(data);
-
-                // Step 2: Build SQL parameters (advanced dynamic approach)
-                var (paramList, pStatus, pMsg, pTotalCount, pWhere) = SqlParamBuilderWithAdvanced.BuildAdvanced(
-                    data: data,
-                    keys: filterKeys,
-                    mpSeatId: pJWT_MP_SEAT_ID,
-                    includeTotalCount: true,
-                    includeWhere: true,
-                    pageIndex: pageIndex,
-                    pageSize: pageSize
-                );
-
-                DataTable dt = _core.ExecProcDt("ReactConstructionInspectionDetails", paramList.ToArray());
-                ApiHelper.SetDataTableListOutput(dt, outObj);
-                SetOutput(pStatus, pMsg, outObj);
-
-                // ✅ Apply pagination only if both values are set
-                if (pTotalCount != null && pageIndex.HasValue && pageSize.HasValue)
-                {
-                    PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString() ?? "0", pageIndex.Value, pageSize.Value);
-                }
-
-                return outObj;
+                
+                return ExecuteUniversalList(input, "ReactConstructionInspectionDetails");
 
             }, nameof(GetConstructionInspectionDetails), out _, skipTokenCheck: false));
-
         }
+
+        //[HttpPost("GetConstructionInspectionReportDetails")]
+        //[CheckMenuAccess("VIEW")]
+        //public IActionResult GetConstructionInspectionReportDetails([FromBody] object input)
+        //{
+        //    return Ok(ExecuteWithHandling(() =>
+        //    {
+        //        var (outObj, rawData) = PrepareWrapperAndData<WrapperListData>(input ?? new { });
+
+        //        var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
+        //        var filterKeys = ApiHelper.GetFilteredKeys(data);
+
+        //        // Extract search, paging
+        //        var (pSearch, pageIndex, pageSize) = ApiHelper.GetSearchAndPagingObject(data);
+
+        //        // Step 2: Build SQL parameters (advanced dynamic approach)
+        //        var (paramList, pStatus, pMsg, pTotalCount, pWhere) = SqlParamBuilderWithAdvanced.BuildAdvanced(
+        //            data: data,
+        //            keys: filterKeys,
+        //            mpSeatId: pJWT_MP_SEAT_ID,
+        //            includeTotalCount: true,
+        //            includeWhere: true,
+        //            pageIndex: pageIndex,
+        //            pageSize: pageSize
+        //        );
+
+        //        DataTable dt = _core.ExecProcDt("ReactConstructionInspectionReports", paramList.ToArray());
+        //        ApiHelper.SetDataTableListOutput(dt, outObj);
+        //        SetOutput(pStatus, pMsg, outObj);
+
+        //        // ✅ Apply pagination only if both values are set
+        //        if (pTotalCount != null && pageIndex.HasValue && pageSize.HasValue)
+        //        {
+        //            PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString() ?? "0", pageIndex.Value, pageSize.Value);
+        //        }
+
+        //        return outObj;
+
+        //    }, nameof(GetConstructionInspectionReportDetails), out _, skipTokenCheck: false));
+
+        //}
 
         [HttpPost("GetConstructionInspectionReportDetails")]
         [CheckMenuAccess("VIEW")]
@@ -1461,42 +1535,11 @@ namespace Jabalpur_Office.Controllers
         {
             return Ok(ExecuteWithHandling(() =>
             {
-                var (outObj, rawData) = PrepareWrapperAndData<WrapperListData>(input ?? new { });
 
-                var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
-                var filterKeys = ApiHelper.GetFilteredKeys(data);
-
-                // Extract search, paging
-                var (pSearch, pageIndex, pageSize) = ApiHelper.GetSearchAndPagingObject(data);
-
-                // Step 2: Build SQL parameters (advanced dynamic approach)
-                var (paramList, pStatus, pMsg, pTotalCount, pWhere) = SqlParamBuilderWithAdvanced.BuildAdvanced(
-                    data: data,
-                    keys: filterKeys,
-                    mpSeatId: pJWT_MP_SEAT_ID,
-                    includeTotalCount: true,
-                    includeWhere: true,
-                    pageIndex: pageIndex,
-                    pageSize: pageSize
-                );
-
-                DataTable dt = _core.ExecProcDt("ReactConstructionInspectionReports", paramList.ToArray());
-                ApiHelper.SetDataTableListOutput(dt, outObj);
-                SetOutput(pStatus, pMsg, outObj);
-
-                // ✅ Apply pagination only if both values are set
-                if (pTotalCount != null && pageIndex.HasValue && pageSize.HasValue)
-                {
-                    PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString() ?? "0", pageIndex.Value, pageSize.Value);
-                }
-
-                return outObj;
+                return ExecuteUniversalList(input, "ReactConstructionInspectionReports");
 
             }, nameof(GetConstructionInspectionReportDetails), out _, skipTokenCheck: false));
-
         }
-
-
 
         [HttpPost("CrudConstructionInspectionDelayedDetails")]
         [CheckMenuAccess("AUTO")]
@@ -1579,6 +1622,7 @@ namespace Jabalpur_Office.Controllers
                             var storageRoot = _settings.BasePath;
                             string baseFolder = string.Empty;
                             baseFolder = $"image/MP_{pJWT_MP_SEAT_ID}/visitorAttachedFiles/";
+                           
                             string finalFolder = Path.Combine(storageRoot, baseFolder);
                             if (!Directory.Exists(finalFolder))
                             {
@@ -1587,7 +1631,7 @@ namespace Jabalpur_Office.Controllers
 
                             // Build file name safely
                             FileName = $"{pJWT_MP_SEAT_ID}_{outObj.RetID}{ext}";
-                            FilePath = Path.Combine(baseFolder, FileName);
+                            FilePath = Path.Combine(baseFolder, FileName).Replace("\\", "/"); 
                             string FileFinalPath = Path.Combine(finalFolder, FileName);
 
                             // ✅ If file already exists, delete it before saving
@@ -1602,8 +1646,16 @@ namespace Jabalpur_Office.Controllers
                                 //await file.CopyToAsync(stream); // file is IFormFile
                                 file.CopyTo(stream); // sync version
                             }
+                            string userId = pJWT_USERID.ToString();
 
-                            string vQryUpdateStatus = $"UPDATE VISITOR SET VIS_INWARD_DOCUMENT='" + FileName + "' WHERE MP_SEAT_ID='" + pJWT_MP_SEAT_ID + "' AND VIS_SRNO='" + outObj.RetID + "' ";
+                            string vQryUpdateStatus = $@"
+                                {ApiHelper.GetSetContextInfoSql(userId)}
+
+                               UPDATE VISITOR SET 
+                                    VIS_INWARD_DOCUMENT={SqlLiteral(FileName)},
+                                    VIS_INWARD_DOCUMENT_PATH={SqlLiteral(FilePath)} 
+                               WHERE MP_SEAT_ID={SqlLiteral(pJWT_MP_SEAT_ID.ToString())}  
+                                     AND VIS_SRNO={SqlLiteral(outObj.RetID.ToString())}";
                             _core.ExecNonQuery(vQryUpdateStatus);
 
 
@@ -1617,46 +1669,58 @@ namespace Jabalpur_Office.Controllers
 
         }
 
+        //[HttpPost("GetConstructionVisitorDetails")]
+        //[CheckMenuAccess("VIEW")]
+        //public IActionResult GetConstructionVisitorDetails([FromBody] object input)
+        //{
+        //    return Ok(ExecuteWithHandling(() =>
+        //    {
+        //        var (outObj, rawData) = PrepareWrapperAndData<WrapperListData>(input ?? new { });
+
+        //        var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
+        //        var filterKeys = ApiHelper.GetFilteredKeys(data);
+
+        //        // Extract search, paging
+        //        var (pSearch, pageIndex, pageSize) = ApiHelper.GetSearchAndPagingObject(data);
+
+        //        // Step 2: Build SQL parameters (advanced dynamic approach)
+        //        var (paramList, pStatus, pMsg, pTotalCount, pWhere) = SqlParamBuilderWithAdvanced.BuildAdvanced(
+        //            data: data,
+        //            keys: filterKeys,
+        //            mpSeatId: pJWT_MP_SEAT_ID,
+        //            includeTotalCount: true,
+        //            includeWhere: true,
+        //            pageIndex: pageIndex,
+        //            pageSize: pageSize
+        //        );
+
+        //        DataTable dt = _core.ExecProcDt("ReactConstructionVisitorDetailsList", paramList.ToArray());
+        //        ApiHelper.SetDataTableListOutput(dt, outObj);
+        //        SetOutput(pStatus, pMsg, outObj);
+
+        //        // ✅ Apply pagination only if both values are set
+        //        if (pTotalCount != null && pageIndex.HasValue && pageSize.HasValue)
+        //        {
+        //            PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString() ?? "0", pageIndex.Value, pageSize.Value);
+        //        }
+
+        //        return outObj;
+
+        //    }, nameof(GetConstructionVisitorDetails), out _, skipTokenCheck: false));
+
+
+        //}
+
         [HttpPost("GetConstructionVisitorDetails")]
         [CheckMenuAccess("VIEW")]
         public IActionResult GetConstructionVisitorDetails([FromBody] object input)
         {
             return Ok(ExecuteWithHandling(() =>
             {
-                var (outObj, rawData) = PrepareWrapperAndData<WrapperListData>(input ?? new { });
 
-                var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
-                var filterKeys = ApiHelper.GetFilteredKeys(data);
-
-                // Extract search, paging
-                var (pSearch, pageIndex, pageSize) = ApiHelper.GetSearchAndPagingObject(data);
-
-                // Step 2: Build SQL parameters (advanced dynamic approach)
-                var (paramList, pStatus, pMsg, pTotalCount, pWhere) = SqlParamBuilderWithAdvanced.BuildAdvanced(
-                    data: data,
-                    keys: filterKeys,
-                    mpSeatId: pJWT_MP_SEAT_ID,
-                    includeTotalCount: true,
-                    includeWhere: true,
-                    pageIndex: pageIndex,
-                    pageSize: pageSize
-                );
-
-                DataTable dt = _core.ExecProcDt("ReactConstructionVisitorDetailsList", paramList.ToArray());
-                ApiHelper.SetDataTableListOutput(dt, outObj);
-                SetOutput(pStatus, pMsg, outObj);
-
-                // ✅ Apply pagination only if both values are set
-                if (pTotalCount != null && pageIndex.HasValue && pageSize.HasValue)
-                {
-                    PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString() ?? "0", pageIndex.Value, pageSize.Value);
-                }
-
-                return outObj;
+                return ExecuteUniversalList(input, "ReactConstructionVisitorDetailsList");
 
             }, nameof(GetConstructionVisitorDetails), out _, skipTokenCheck: false));
-
-
         }
 
         [HttpPost("CrudPortalRoleDetails")]
@@ -1721,65 +1785,87 @@ namespace Jabalpur_Office.Controllers
         }
 
 
-        [HttpPost("GetWebPortalUserRegDetails")]
+        //[HttpPost("GetWebPortalUserRegDetails")]
+        //[CheckMenuAccess("VIEW")]
+        //public IActionResult GetWebPortalUserRegDetails([FromBody] object input)
+        //{
+        //    return Ok(ExecuteWithHandling(() =>
+        //    {
+        //        var (outObj, rawData) = PrepareWrapperAndData<WrapperListData>(input ?? new { });
+
+        //        var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
+        //        var filterKeys = ApiHelper.GetFilteredKeys(data);
+
+        //        // Extract search, paging
+        //        var (pSearch, pageIndex, pageSize) = ApiHelper.GetSearchAndPagingObject(data);
+
+        //        // Step 2: Build SQL parameters (advanced dynamic approach)
+        //        var (paramList, pStatus, pMsg, pTotalCount, pWhere) = SqlParamBuilderWithAdvanced.BuildAdvanced(
+        //            data: data,
+        //            keys: filterKeys,
+        //            mpSeatId: pJWT_MP_SEAT_ID,
+        //            userId: pJWT_USERID,
+        //            includeTotalCount: true,
+        //            includeWhere: true,
+        //            pageIndex: pageIndex,
+        //            pageSize: pageSize
+        //        );
+
+        //        var pMENU_CRUD_ACCESS = new SqlParameter("@pMENU_CRUD_ACCESS", SqlDbType.VarChar,10)
+        //        {
+        //            Direction = ParameterDirection.Output
+        //        };
+        //        paramList.Add(pMENU_CRUD_ACCESS);
+
+        //        DataTable dt = _core.ExecProcDt("ReactWebPortalUserRegDetails", paramList.ToArray());
+        //        ApiHelper.SetDataTableListOutput(dt, outObj);
+        //        SetOutput(pStatus, pMsg, outObj);
+
+        //        //Get Menu Crud Access For Login Userid 
+        //        //if (dt != null && dt.Rows.Count > 0)
+        //        //{
+        //        //    var row = dt.AsEnumerable().FirstOrDefault(r => r["USERID"]?.ToString() == pJWT_USERID);
+        //        //    if (row != null && dt.Columns.Contains("MENU_CRUD_ACCESS"))
+        //        //    {
+        //        //        outObj.ExtraData["MENU_CRUD_ACCESS"] = row["MENU_CRUD_ACCESS"]?.ToString() ?? "";
+        //        //    }
+        //        //}
+
+        //        outObj.ExtraData["MENU_CRUD_ACCESS"] = Convert.ToString(pMENU_CRUD_ACCESS.Value) ?? "false";
+
+        //        // ✅ Apply pagination only if both values are set
+        //        if (pTotalCount != null && pageIndex.HasValue && pageSize.HasValue)
+        //        {
+        //            PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString() ?? "0", pageIndex.Value, pageSize.Value);
+        //        }
+
+        //        return outObj;
+
+        //    }, nameof(GetWebPortalUserRegDetails), out _, skipTokenCheck: false));
+
+
+        //}
+
+        [HttpPost("GetWebPortalUserRegDetails")] //48
         [CheckMenuAccess("VIEW")]
         public IActionResult GetWebPortalUserRegDetails([FromBody] object input)
         {
             return Ok(ExecuteWithHandling(() =>
             {
-                var (outObj, rawData) = PrepareWrapperAndData<WrapperListData>(input ?? new { });
+                return ExecuteUniversalList(input, "ReactWebPortalUserRegDetails",
+                       new List<OutParamSpec>
+                       {
+                           new OutParamSpec
+                           {
+                               Name = "MENU_CRUD_ACCESS",
+                               Type = SqlDbType.VarChar,
+                               Size = 10
 
-                var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
-                var filterKeys = ApiHelper.GetFilteredKeys(data);
-
-                // Extract search, paging
-                var (pSearch, pageIndex, pageSize) = ApiHelper.GetSearchAndPagingObject(data);
-
-                // Step 2: Build SQL parameters (advanced dynamic approach)
-                var (paramList, pStatus, pMsg, pTotalCount, pWhere) = SqlParamBuilderWithAdvanced.BuildAdvanced(
-                    data: data,
-                    keys: filterKeys,
-                    mpSeatId: pJWT_MP_SEAT_ID,
-                    userId: pJWT_USERID,
-                    includeTotalCount: true,
-                    includeWhere: true,
-                    pageIndex: pageIndex,
-                    pageSize: pageSize
-                );
-
-                var pMENU_CRUD_ACCESS = new SqlParameter("@pMENU_CRUD_ACCESS", SqlDbType.VarChar,10)
-                {
-                    Direction = ParameterDirection.Output
-                };
-                paramList.Add(pMENU_CRUD_ACCESS);
-
-                DataTable dt = _core.ExecProcDt("ReactWebPortalUserRegDetails", paramList.ToArray());
-                ApiHelper.SetDataTableListOutput(dt, outObj);
-                SetOutput(pStatus, pMsg, outObj);
-
-                //Get Menu Crud Access For Login Userid 
-                //if (dt != null && dt.Rows.Count > 0)
-                //{
-                //    var row = dt.AsEnumerable().FirstOrDefault(r => r["USERID"]?.ToString() == pJWT_USERID);
-                //    if (row != null && dt.Columns.Contains("MENU_CRUD_ACCESS"))
-                //    {
-                //        outObj.ExtraData["MENU_CRUD_ACCESS"] = row["MENU_CRUD_ACCESS"]?.ToString() ?? "";
-                //    }
-                //}
-
-                outObj.ExtraData["MENU_CRUD_ACCESS"] = Convert.ToString(pMENU_CRUD_ACCESS.Value) ?? "false";
-
-                // ✅ Apply pagination only if both values are set
-                if (pTotalCount != null && pageIndex.HasValue && pageSize.HasValue)
-                {
-                    PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString() ?? "0", pageIndex.Value, pageSize.Value);
-                }
-
-                return outObj;
+                           }
+                        },
+                     "API_WEB_PORTAL");
 
             }, nameof(GetWebPortalUserRegDetails), out _, skipTokenCheck: false));
-
-
         }
 
 
@@ -1812,46 +1898,58 @@ namespace Jabalpur_Office.Controllers
 
         }
 
+        //[HttpPost("GetUserLocationMasterDetails")]
+        //[CheckMenuAccess("VIEW")]
+        //public IActionResult GetUserLocationMasterDetails([FromBody] object input)
+        //{
+        //    return Ok(ExecuteWithHandling(() =>
+        //    {
+        //        var (outObj, rawData) = PrepareWrapperAndData<WrapperListData>(input ?? new { });
+
+        //        var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
+        //        var filterKeys = ApiHelper.GetFilteredKeys(data);
+
+        //        // Extract search, paging
+        //        var (pSearch, pageIndex, pageSize) = ApiHelper.GetSearchAndPagingObject(data);
+
+        //        // Step 2: Build SQL parameters (advanced dynamic approach)
+        //        var (paramList, pStatus, pMsg, pTotalCount, pWhere) = SqlParamBuilderWithAdvanced.BuildAdvanced(
+        //            data: data,
+        //            keys: filterKeys,
+        //            mpSeatId: pJWT_MP_SEAT_ID,
+        //            includeTotalCount: true,
+        //            includeWhere: true,
+        //            pageIndex: pageIndex,
+        //            pageSize: pageSize
+        //        );
+
+        //        DataTable dt = _core.ExecProcDt("ReactUserLocationMasterDetails", paramList.ToArray());
+        //        ApiHelper.SetDataTableListOutput(dt, outObj);
+        //        SetOutput(pStatus, pMsg, outObj);
+
+        //        // ✅ Apply pagination only if both values are set
+        //        if (pTotalCount != null && pageIndex.HasValue && pageSize.HasValue)
+        //        {
+        //            PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString() ?? "0", pageIndex.Value, pageSize.Value);
+        //        }
+
+        //        return outObj;
+
+        //    }, nameof(GetUserLocationMasterDetails), out _, skipTokenCheck: false));
+
+
+        //}
+
         [HttpPost("GetUserLocationMasterDetails")]
         [CheckMenuAccess("VIEW")]
         public IActionResult GetUserLocationMasterDetails([FromBody] object input)
         {
             return Ok(ExecuteWithHandling(() =>
             {
-                var (outObj, rawData) = PrepareWrapperAndData<WrapperListData>(input ?? new { });
 
-                var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
-                var filterKeys = ApiHelper.GetFilteredKeys(data);
-
-                // Extract search, paging
-                var (pSearch, pageIndex, pageSize) = ApiHelper.GetSearchAndPagingObject(data);
-
-                // Step 2: Build SQL parameters (advanced dynamic approach)
-                var (paramList, pStatus, pMsg, pTotalCount, pWhere) = SqlParamBuilderWithAdvanced.BuildAdvanced(
-                    data: data,
-                    keys: filterKeys,
-                    mpSeatId: pJWT_MP_SEAT_ID,
-                    includeTotalCount: true,
-                    includeWhere: true,
-                    pageIndex: pageIndex,
-                    pageSize: pageSize
-                );
-
-                DataTable dt = _core.ExecProcDt("ReactUserLocationMasterDetails", paramList.ToArray());
-                ApiHelper.SetDataTableListOutput(dt, outObj);
-                SetOutput(pStatus, pMsg, outObj);
-
-                // ✅ Apply pagination only if both values are set
-                if (pTotalCount != null && pageIndex.HasValue && pageSize.HasValue)
-                {
-                    PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString() ?? "0", pageIndex.Value, pageSize.Value);
-                }
-
-                return outObj;
+                return ExecuteUniversalList(input, "ReactUserLocationMasterDetails");
 
             }, nameof(GetUserLocationMasterDetails), out _, skipTokenCheck: false));
-
-
         }
 
         [HttpPost("CrudUserLocationMasterDetails")]
@@ -1883,47 +1981,58 @@ namespace Jabalpur_Office.Controllers
 
         }
 
+        //[HttpPost("GetReasonMasterDetails")]
+        //[CheckMenuAccess("VIEW")]
+        //public IActionResult GetReasonMasterDetails([FromBody] object input)
+        //{
+        //    return Ok(ExecuteWithHandling(() =>
+        //    {
+        //        var (outObj, rawData) = PrepareWrapperAndData<WrapperListData>(input ?? new { });
+
+        //        var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
+        //        var filterKeys = ApiHelper.GetFilteredKeys(data);
+
+        //        // Extract search, paging
+        //        var (pSearch, pageIndex, pageSize) = ApiHelper.GetSearchAndPagingObject(data);
+
+        //        // Step 2: Build SQL parameters (advanced dynamic approach)
+        //        var (paramList, pStatus, pMsg, pTotalCount, pWhere) = SqlParamBuilderWithAdvanced.BuildAdvanced(
+        //            data: data,
+        //            keys: filterKeys,
+        //            mpSeatId: pJWT_MP_SEAT_ID,
+        //            includeTotalCount: true,
+        //            includeWhere: true,
+        //            pageIndex: pageIndex,
+        //            pageSize: pageSize
+        //        );
+
+        //        DataTable dt = _core.ExecProcDt("ReactReasonMasterDetails", paramList.ToArray());
+
+        //        ApiHelper.SetDataTableListOutput(dt, outObj);
+        //        SetOutput(pStatus, pMsg, outObj);
+
+        //        // ✅ Apply pagination only if both values are set
+        //        if (pTotalCount != null && pageIndex.HasValue && pageSize.HasValue)
+        //        {
+        //            PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString() ?? "0", pageIndex.Value, pageSize.Value);
+        //        }
+
+        //        return outObj;
+
+        //    }, nameof(GetReasonMasterDetails), out _, skipTokenCheck: false));
+
+
+        //}
+
         [HttpPost("GetReasonMasterDetails")]
         [CheckMenuAccess("VIEW")]
         public IActionResult GetReasonMasterDetails([FromBody] object input)
         {
             return Ok(ExecuteWithHandling(() =>
             {
-                var (outObj, rawData) = PrepareWrapperAndData<WrapperListData>(input ?? new { });
-
-                var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
-                var filterKeys = ApiHelper.GetFilteredKeys(data);
-
-                // Extract search, paging
-                var (pSearch, pageIndex, pageSize) = ApiHelper.GetSearchAndPagingObject(data);
-
-                // Step 2: Build SQL parameters (advanced dynamic approach)
-                var (paramList, pStatus, pMsg, pTotalCount, pWhere) = SqlParamBuilderWithAdvanced.BuildAdvanced(
-                    data: data,
-                    keys: filterKeys,
-                    mpSeatId: pJWT_MP_SEAT_ID,
-                    includeTotalCount: true,
-                    includeWhere: true,
-                    pageIndex: pageIndex,
-                    pageSize: pageSize
-                );
-
-                DataTable dt = _core.ExecProcDt("ReactReasonMasterDetails", paramList.ToArray());
-
-                ApiHelper.SetDataTableListOutput(dt, outObj);
-                SetOutput(pStatus, pMsg, outObj);
-
-                // ✅ Apply pagination only if both values are set
-                if (pTotalCount != null && pageIndex.HasValue && pageSize.HasValue)
-                {
-                    PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString() ?? "0", pageIndex.Value, pageSize.Value);
-                }
-
-                return outObj;
+                return ExecuteUniversalList(input, "ReactReasonMasterDetails");
 
             }, nameof(GetReasonMasterDetails), out _, skipTokenCheck: false));
-
-
         }
 
 
@@ -1986,58 +2095,76 @@ namespace Jabalpur_Office.Controllers
 
         }
 
+        //[HttpPost("GetVisitorDetailsList")]
+        //[CheckMenuAccess("VIEW")]
+        //public IActionResult GetVisitorDetailsList([FromBody] object input)
+        //{
+        //    return Ok(ExecuteWithHandling(() =>
+        //    {
+        //        var (outObj, rawData) = PrepareWrapperAndData<WrapperListData>(input ?? new { });
+
+        //        var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
+        //        var filterKeys = ApiHelper.GetFilteredKeys(data);
+
+        //        // Extract search, paging
+        //        var (pSearch, pageIndex, pageSize) = ApiHelper.GetSearchAndPagingObject(data);
+
+        //        // Step 2: Build SQL parameters (advanced dynamic approach)
+        //        var (paramList, pStatus, pMsg, pTotalCount, pWhere) = SqlParamBuilderWithAdvanced.BuildAdvanced(
+        //            data: data,
+        //            keys: filterKeys,
+        //            mpSeatId: pJWT_MP_SEAT_ID,
+        //            includeTotalCount: true,
+        //            includeWhere: true,
+        //            pageIndex: pageIndex,
+        //            pageSize: pageSize
+        //        );
+
+        //        var pTotalAmount = new SqlParameter("@pTotalAmount", SqlDbType.Int)
+        //        {
+        //            Direction = ParameterDirection.Output
+        //        };
+        //        paramList.Add(pTotalAmount);
+
+        //        DataTable dt = _core.ExecProcDt("ReactVisitorDetails", paramList.ToArray());
+        //        ApiHelper.SetDataTableListOutput(dt, outObj);
+        //        SetOutput(pStatus, pMsg, outObj);
+
+        //        // Read @pTotalAmount output value safely
+        //        if (pTotalAmount.Value != DBNull.Value)
+        //        {
+        //            outObj.ExtraData["TotalAmount"] = Convert.ToInt32(pTotalAmount.Value);
+        //        }
+
+        //        // ✅ Apply pagination only if both values are set
+        //        if (pTotalCount != null && pageIndex.HasValue && pageSize.HasValue)
+        //        {
+        //            PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString() ?? "0", pageIndex.Value, pageSize.Value);
+        //        }
+
+        //        return outObj;
+
+        //    }, nameof(GetVisitorDetailsList), out _, skipTokenCheck: false));
+
+
+        //}
+
         [HttpPost("GetVisitorDetailsList")]
         [CheckMenuAccess("VIEW")]
         public IActionResult GetVisitorDetailsList([FromBody] object input)
         {
             return Ok(ExecuteWithHandling(() =>
             {
-                var (outObj, rawData) = PrepareWrapperAndData<WrapperListData>(input ?? new { });
-
-                var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
-                var filterKeys = ApiHelper.GetFilteredKeys(data);
-
-                // Extract search, paging
-                var (pSearch, pageIndex, pageSize) = ApiHelper.GetSearchAndPagingObject(data);
-
-                // Step 2: Build SQL parameters (advanced dynamic approach)
-                var (paramList, pStatus, pMsg, pTotalCount, pWhere) = SqlParamBuilderWithAdvanced.BuildAdvanced(
-                    data: data,
-                    keys: filterKeys,
-                    mpSeatId: pJWT_MP_SEAT_ID,
-                    includeTotalCount: true,
-                    includeWhere: true,
-                    pageIndex: pageIndex,
-                    pageSize: pageSize
-                );
-
-                var pTotalAmount = new SqlParameter("@pTotalAmount", SqlDbType.Int)
-                {
-                    Direction = ParameterDirection.Output
-                };
-                paramList.Add(pTotalAmount);
-
-                DataTable dt = _core.ExecProcDt("ReactVisitorDetails", paramList.ToArray());
-                ApiHelper.SetDataTableListOutput(dt, outObj);
-                SetOutput(pStatus, pMsg, outObj);
-
-                // Read @pTotalAmount output value safely
-                if (pTotalAmount.Value != DBNull.Value)
-                {
-                    outObj.ExtraData["TotalAmount"] = Convert.ToInt32(pTotalAmount.Value);
-                }
-
-                // ✅ Apply pagination only if both values are set
-                if (pTotalCount != null && pageIndex.HasValue && pageSize.HasValue)
-                {
-                    PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString() ?? "0", pageIndex.Value, pageSize.Value);
-                }
-
-                return outObj;
+                return ExecuteUniversalList(input, "ReactVisitorDetails", new List<OutParamSpec>
+                     {
+                         new OutParamSpec
+                         {
+                             Name = "TotalAmount",
+                             Type = SqlDbType.Int
+                         }
+                      });
 
             }, nameof(GetVisitorDetailsList), out _, skipTokenCheck: false));
-
-
         }
 
         [HttpPost("CrudAppointmentDetails")]
@@ -2070,47 +2197,98 @@ namespace Jabalpur_Office.Controllers
 
         }
 
+        //[HttpPost("GetAppointmentDetails")]
+        //[CheckMenuAccess("VIEW")]
+        //public IActionResult GetAppointmentDetails([FromBody] object input)
+        //{
+        //    return Ok(ExecuteWithHandling(() =>
+        //    {
+        //        var (outObj, rawData) = PrepareWrapperAndData<WrapperListData>(input ?? new { });
+
+        //        var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
+        //        var filterKeys = ApiHelper.GetFilteredKeys(data);
+
+        //        // Extract search, paging
+        //        var (pSearch, pageIndex, pageSize) = ApiHelper.GetSearchAndPagingObject(data);
+
+        //        // Step 2: Build SQL parameters (advanced dynamic approach)
+        //        var (paramList, pStatus, pMsg, pTotalCount, pWhere) = SqlParamBuilderWithAdvanced.BuildAdvanced(
+        //            data: data,
+        //            keys: filterKeys,
+        //            mpSeatId: pJWT_MP_SEAT_ID,
+        //            includeTotalCount: true,
+        //            includeWhere: true,
+        //            pageIndex: pageIndex,
+        //            pageSize: pageSize
+        //        );
+
+        //        DataTable dt = _core.ExecProcDt("ReactAppointmentDetails", paramList.ToArray());
+        //        ApiHelper.SetDataTableListOutput(dt, outObj);
+        //        SetOutput(pStatus, pMsg, outObj);
+
+        //        // ✅ Apply pagination only if both values are set
+        //        if (pTotalCount != null && pageIndex.HasValue && pageSize.HasValue)
+        //        {
+        //            PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString() ?? "0", pageIndex.Value, pageSize.Value);
+        //        }
+
+        //        return outObj;
+
+        //    }, nameof(GetAppointmentDetails), out _, skipTokenCheck: false));
+
+
+        //}
+
+
         [HttpPost("GetAppointmentDetails")]
         [CheckMenuAccess("VIEW")]
         public IActionResult GetAppointmentDetails([FromBody] object input)
         {
             return Ok(ExecuteWithHandling(() =>
             {
-                var (outObj, rawData) = PrepareWrapperAndData<WrapperListData>(input ?? new { });
-
-                var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
-                var filterKeys = ApiHelper.GetFilteredKeys(data);
-
-                // Extract search, paging
-                var (pSearch, pageIndex, pageSize) = ApiHelper.GetSearchAndPagingObject(data);
-
-                // Step 2: Build SQL parameters (advanced dynamic approach)
-                var (paramList, pStatus, pMsg, pTotalCount, pWhere) = SqlParamBuilderWithAdvanced.BuildAdvanced(
-                    data: data,
-                    keys: filterKeys,
-                    mpSeatId: pJWT_MP_SEAT_ID,
-                    includeTotalCount: true,
-                    includeWhere: true,
-                    pageIndex: pageIndex,
-                    pageSize: pageSize
-                );
-
-                DataTable dt = _core.ExecProcDt("ReactAppointmentDetails", paramList.ToArray());
-                ApiHelper.SetDataTableListOutput(dt, outObj);
-                SetOutput(pStatus, pMsg, outObj);
-
-                // ✅ Apply pagination only if both values are set
-                if (pTotalCount != null && pageIndex.HasValue && pageSize.HasValue)
-                {
-                    PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString() ?? "0", pageIndex.Value, pageSize.Value);
-                }
-
-                return outObj;
+                return ExecuteUniversalList(input, "ReactAppointmentDetails");
 
             }, nameof(GetAppointmentDetails), out _, skipTokenCheck: false));
-
-
         }
+
+        //[HttpPost("GetShokLetterDetails")]
+        //[CheckMenuAccess("VIEW")]
+        //public IActionResult GetShokLetterDetails([FromBody] object input)
+        //{
+        //    return Ok(ExecuteWithHandling(() =>
+        //    {
+        //        var (outObj, rawData) = PrepareWrapperAndData<WrapperListData>(input ?? new { });
+        //        var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
+        //        var filterKeys = ApiHelper.GetFilteredKeys(data);
+
+        //        // Extract search, paging
+        //        var (pSearch, pageIndex, pageSize) = ApiHelper.GetSearchAndPagingObject(data);
+
+        //        // Step 2: Build SQL parameters (advanced dynamic approach)
+        //        var (paramList, pStatus, pMsg, pTotalCount, pWhere) = SqlParamBuilderWithAdvanced.BuildAdvanced(
+        //            data: data,
+        //            keys: filterKeys,
+        //            mpSeatId: pJWT_MP_SEAT_ID,
+        //            includeTotalCount: true,
+        //            includeWhere: true,
+        //            pageIndex: pageIndex,
+        //            pageSize: pageSize
+        //        );
+
+        //        DataTable dt = _core.ExecProcDt("ReactShokLetterDetails", paramList.ToArray());
+        //        ApiHelper.SetDataTableListOutput(dt, outObj);
+        //        SetOutput(pStatus, pMsg, outObj);
+
+        //        // ✅ Apply pagination only if both values are set
+        //        if (pTotalCount != null && pageIndex.HasValue && pageSize.HasValue)
+        //        {
+        //            PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString() ?? "0", pageIndex.Value, pageSize.Value);
+        //        }
+
+        //        return outObj;
+
+        //    }, nameof(GetShokLetterDetails), out _, skipTokenCheck: false));
+        //}
 
         [HttpPost("GetShokLetterDetails")]
         [CheckMenuAccess("VIEW")]
@@ -2118,35 +2296,7 @@ namespace Jabalpur_Office.Controllers
         {
             return Ok(ExecuteWithHandling(() =>
             {
-                var (outObj, rawData) = PrepareWrapperAndData<WrapperListData>(input ?? new { });
-                var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
-                var filterKeys = ApiHelper.GetFilteredKeys(data);
-
-                // Extract search, paging
-                var (pSearch, pageIndex, pageSize) = ApiHelper.GetSearchAndPagingObject(data);
-
-                // Step 2: Build SQL parameters (advanced dynamic approach)
-                var (paramList, pStatus, pMsg, pTotalCount, pWhere) = SqlParamBuilderWithAdvanced.BuildAdvanced(
-                    data: data,
-                    keys: filterKeys,
-                    mpSeatId: pJWT_MP_SEAT_ID,
-                    includeTotalCount: true,
-                    includeWhere: true,
-                    pageIndex: pageIndex,
-                    pageSize: pageSize
-                );
-
-                DataTable dt = _core.ExecProcDt("ReactShokLetterDetails", paramList.ToArray());
-                ApiHelper.SetDataTableListOutput(dt, outObj);
-                SetOutput(pStatus, pMsg, outObj);
-
-                // ✅ Apply pagination only if both values are set
-                if (pTotalCount != null && pageIndex.HasValue && pageSize.HasValue)
-                {
-                    PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString() ?? "0", pageIndex.Value, pageSize.Value);
-                }
-
-                return outObj;
+                return ExecuteUniversalList(input, "ReactShokLetterDetails");
 
             }, nameof(GetShokLetterDetails), out _, skipTokenCheck: false));
         }
@@ -2178,41 +2328,52 @@ namespace Jabalpur_Office.Controllers
 
         }
 
+        //[HttpPost("GetMediaCategoryDetails")]
+        //[CheckMenuAccess("VIEW")]
+        //public IActionResult GetMediaCategoryDetails([FromBody] object input)
+        //{
+        //    return Ok(ExecuteWithHandling(() =>
+        //    {
+        //        var (outObj, rawData) = PrepareWrapperAndData<WrapperListData>(input ?? new { });
+        //        var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
+        //        var filterKeys = ApiHelper.GetFilteredKeys(data);
+
+        //        // Extract search, paging
+        //        var (pSearch, pageIndex, pageSize) = ApiHelper.GetSearchAndPagingObject(data);
+
+        //        // Step 2: Build SQL parameters (advanced dynamic approach)
+        //        var (paramList, pStatus, pMsg, pTotalCount, pWhere) = SqlParamBuilderWithAdvanced.BuildAdvanced(
+        //            data: data,
+        //            keys: filterKeys,
+        //            mpSeatId: pJWT_MP_SEAT_ID,
+        //            includeTotalCount: true,
+        //            includeWhere: true,
+        //            pageIndex: pageIndex,
+        //            pageSize: pageSize
+        //        );
+
+        //        DataTable dt = _core.ExecProcDt("ReactMediaCategoryDetails", paramList.ToArray());
+        //        ApiHelper.SetDataTableListOutput(dt, outObj);
+        //        SetOutput(pStatus, pMsg, outObj);
+
+        //        // ✅ Apply pagination only if both values are set
+        //        if (pTotalCount != null && pageIndex.HasValue && pageSize.HasValue)
+        //        {
+        //            PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString() ?? "0", pageIndex.Value, pageSize.Value);
+        //        }
+
+        //        return outObj;
+
+        //    }, nameof(GetMediaCategoryDetails), out _, skipTokenCheck: false));
+        //}
+
         [HttpPost("GetMediaCategoryDetails")]
         [CheckMenuAccess("VIEW")]
         public IActionResult GetMediaCategoryDetails([FromBody] object input)
         {
             return Ok(ExecuteWithHandling(() =>
             {
-                var (outObj, rawData) = PrepareWrapperAndData<WrapperListData>(input ?? new { });
-                var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
-                var filterKeys = ApiHelper.GetFilteredKeys(data);
-
-                // Extract search, paging
-                var (pSearch, pageIndex, pageSize) = ApiHelper.GetSearchAndPagingObject(data);
-
-                // Step 2: Build SQL parameters (advanced dynamic approach)
-                var (paramList, pStatus, pMsg, pTotalCount, pWhere) = SqlParamBuilderWithAdvanced.BuildAdvanced(
-                    data: data,
-                    keys: filterKeys,
-                    mpSeatId: pJWT_MP_SEAT_ID,
-                    includeTotalCount: true,
-                    includeWhere: true,
-                    pageIndex: pageIndex,
-                    pageSize: pageSize
-                );
-
-                DataTable dt = _core.ExecProcDt("ReactMediaCategoryDetails", paramList.ToArray());
-                ApiHelper.SetDataTableListOutput(dt, outObj);
-                SetOutput(pStatus, pMsg, outObj);
-
-                // ✅ Apply pagination only if both values are set
-                if (pTotalCount != null && pageIndex.HasValue && pageSize.HasValue)
-                {
-                    PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString() ?? "0", pageIndex.Value, pageSize.Value);
-                }
-
-                return outObj;
+                return ExecuteUniversalList(input, "ReactMediaCategoryDetails");
 
             }, nameof(GetMediaCategoryDetails), out _, skipTokenCheck: false));
         }
@@ -2224,40 +2385,41 @@ namespace Jabalpur_Office.Controllers
             return Ok(ExecuteWithHandling(() =>
             {
 
-            var (outObj, rawData) = PrepareWrapperAndData<WrapperCrudObjectData>(
-             string.IsNullOrEmpty(input) ? new { } : ApiHelper.ToObject(input) // deserialize JSON string
+               var (outObj, rawData) = PrepareWrapperAndData<WrapperCrudObjectData>(
+                  string.IsNullOrEmpty(input) ? new { } : ApiHelper.ToObject(input) // deserialize JSON string
 
-            );
-            var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
-            var filterKeys = ApiHelper.GetFilteredKeys(data);
-            string? pImagePath = string.Empty;
+               );
+                var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
+                var filterKeys = ApiHelper.GetFilteredKeys(data);
+                string? pImagePath = string.Empty;
+                string? userId = pJWT_USERID.ToString();
 
-            if (data["FLAG"]?.ToString() == "SAVE")
-            {
-                if (!(files != null && files.Count > 0))
+                if (data["FLAG"]?.ToString() == "SAVE")
                 {
-                    outObj.StatusCode = 500;
-                    outObj.Message = "Media Cover file is required.";
-                    outObj.LoginStatus = pJWT_LOGIN_NAME;
-                    return outObj;
+                    if (!(files != null && files.Count > 0))
+                    {
+                        outObj.StatusCode = 500;
+                        outObj.Message = "Media Cover file is required.";
+                        outObj.LoginStatus = pJWT_LOGIN_NAME;
+                        return outObj;
+                    }
                 }
-            }
-            if (data["FLAG"]?.ToString() == "DELETE")
-            {
-
-                string? pQry = @"SELECT TOP 1 IMAGE_PATH FROM MEDIA_ALBUM_CATEGORY  WHERE MP_SEAT_ID = @MP_SEAT_ID AND MEDIA_ALBUM_ID=@MEDIA_ALBUM_ID";
-                // Get old MEDIA_DATE from DB (before update)
-                pImagePath = Convert.ToString(
-                     _core.ExecScalarText(
-                          pQry,
-                           new[] {
-                               new SqlParameter("@MP_SEAT_ID", pJWT_MP_SEAT_ID),
-                               new SqlParameter("@MEDIA_ALBUM_ID", data["MEDIA_ALBUM_ID"]?.ToString())
-
-                           }
-                      )
-                   );
-            }
+                if (data["FLAG"]?.ToString() == "DELETE")
+                {
+                
+                    string? pQry = @"SELECT TOP 1 IMAGE_PATH FROM MEDIA_ALBUM_CATEGORY  WHERE MP_SEAT_ID = @MP_SEAT_ID AND MEDIA_ALBUM_ID=@MEDIA_ALBUM_ID";
+                    // Get old MEDIA_DATE from DB (before update)
+                    pImagePath = Convert.ToString(
+                         _core.ExecScalarText(
+                              pQry,
+                               new[] {
+                                   new SqlParameter("@MP_SEAT_ID", pJWT_MP_SEAT_ID),
+                                   new SqlParameter("@MEDIA_ALBUM_ID", data["MEDIA_ALBUM_ID"]?.ToString())
+                
+                               }
+                          )
+                       );
+                }
 
             if (data["FLAG"]?.ToString() == "UPDATE")
             {
@@ -2300,18 +2462,37 @@ namespace Jabalpur_Office.Controllers
                         );
                         foreach (DataRow row in dtCoverImages.Rows)
                         {
-                            string? oldFilePath = Path.Combine(_settings.BasePath, row["IMAGE_PATH"]?.ToString().Replace("/", "\\"));
-                            if (System.IO.File.Exists(oldFilePath))
+                            string? imagePathValue = row["IMAGE_PATH"]?.ToString();
+                            if (!string.IsNullOrEmpty(imagePathValue))
                             {
-                                string? newFilePath = Path.Combine(newFolder, row["IMAGE"].ToString());
-                                System.IO.File.Move(oldFilePath, newFilePath);
+                                string? oldFilePath = Path.Combine(_settings.BasePath, imagePathValue.Replace("/", "\\"));
 
-                                string newRelativePath = $"image/MP_{pJWT_MP_SEAT_ID}/MediaAlbums/{newMediaDate}/{row["IMAGE"]}";
+                                if (System.IO.File.Exists(oldFilePath))
+                                {
+                                    string? imageName = row["IMAGE"]?.ToString();
+                                    if (!string.IsNullOrEmpty(imageName))
+                                    {
+                                        string? newFilePath = Path.Combine(newFolder, imageName);
+                                        System.IO.File.Move(oldFilePath, newFilePath);
+                                        string newRelativePath = $"image/MP_{pJWT_MP_SEAT_ID}/MediaAlbums/{newMediaDate}/{row["IMAGE"]}";
 
-                                string vQryNewMCPathStatus = $"UPDATE MEDIA_ALBUM_CATEGORY SET IMAGE_PATH=N'" + newRelativePath + "' WHERE MP_SEAT_ID='" + pJWT_MP_SEAT_ID + "' AND MEDIA_ALBUM_ID='" + pMediaAlbumId + "' ";
-                                _core.ExecNonQuery(vQryNewMCPathStatus);
+                                        string vQryNewMCPathStatus = $@"
+                                                {ApiHelper.GetSetContextInfoSql(userId)}
+                                             UPDATE MEDIA_ALBUM_CATEGORY 
+                                                  SET IMAGE_PATH={SqlLiteral(newRelativePath)}, 
+                                                      CUSER={SqlLiteral(userId)}, 
+                                                      CDATETIME=GETDATE() 
+                                             WHERE MP_SEAT_ID={SqlLiteral(pJWT_MP_SEAT_ID.ToString())} 
+                                                  AND MEDIA_ALBUM_ID={SqlLiteral(pMediaAlbumId!)}" ;
+                                        
+                                        _core.ExecNonQuery(vQryNewMCPathStatus);
+                                    }
+                                    
 
+                                }
                             }
+                                
+                            
                         }
 
                         /* End Media Cover Image */
@@ -2335,18 +2516,35 @@ namespace Jabalpur_Office.Controllers
 
                         foreach (DataRow row in dtImages.Rows)
                         {
-                            string oldFilePath = Path.Combine(_settings.BasePath, row["IMAGE_PATH"].ToString().Replace("/", "\\"));
-                            if (System.IO.File.Exists(oldFilePath))
+                            string? imagePathValue = row["IMAGE_PATH"]?.ToString();
+                            if (!string.IsNullOrEmpty(imagePathValue))
                             {
-                                string newFilePath = Path.Combine(newFolder, row["IMAGE"].ToString());
-                                System.IO.File.Move(oldFilePath, newFilePath);
+                                string? oldFilePath = Path.Combine(_settings.BasePath, imagePathValue.Replace("/", "\\"));
+                                if (System.IO.File.Exists(oldFilePath))
+                                {
+                                    string? imageName = row["IMAGE"]?.ToString();
+                                    if (!string.IsNullOrEmpty(imageName))
+                                    {
+                                        string newFilePath = Path.Combine(newFolder, imageName);
+                                        System.IO.File.Move(oldFilePath, newFilePath);
+                                        string newRelativePath = $"image/MP_{pJWT_MP_SEAT_ID}/MediaAlbums/{newMediaDate}/{row["IMAGE"]}";
 
-                                string newRelativePath = $"image/MP_{pJWT_MP_SEAT_ID}/MediaAlbums/{newMediaDate}/{row["IMAGE"]}";
+                                        string vQryNewPathStatus = $@"
+                                               {ApiHelper.GetSetContextInfoSql(userId)}
+                                             UPDATE MEDIA_ALBUM_DETAILS SET 
+                                                    IMAGE_PATH={SqlLiteral(newRelativePath)}, 
+                                                    CUSER = {SqlLiteral(userId)},
+                                                    CDATETIME = GETDATE()
+                                             WHERE MP_SEAT_ID={SqlLiteral(pJWT_MP_SEAT_ID.ToString())}
+                                                   AND MEDIA_ALBUM_DET_ID={SqlLiteral(row["MEDIA_ALBUM_DET_ID"].ToString())}";
+                                        _core.ExecNonQuery(vQryNewPathStatus);
 
-                                string vQryNewPathStatus = $"UPDATE MEDIA_ALBUM_DETAILS SET IMAGE_PATH=N'" + newRelativePath + "' WHERE MP_SEAT_ID='" + pJWT_MP_SEAT_ID + "' AND MEDIA_ALBUM_DET_ID='" + row["MEDIA_ALBUM_DET_ID"] + "' ";
-                                _core.ExecNonQuery(vQryNewPathStatus);
-
+                                    }
+                                    
+                                }
                             }
+                            
+                            
                         }
                    /* End Media Album Details  -29-09-2025*/
                         // Remove old folder if empty
@@ -2420,7 +2618,15 @@ namespace Jabalpur_Office.Controllers
                                     string relativePath = string.Empty;
                                     relativePath = $"image/MP_{pJWT_MP_SEAT_ID}/MediaAlbums/{data["MEDIA_DATE"]}/{FileName}";
 
-                                    string vQryUpdateStatus = $"UPDATE MEDIA_ALBUM_CATEGORY SET IMAGE=N'" + FileName + "' ,IMAGE_PATH=N'" + relativePath + "' WHERE MP_SEAT_ID='" + pJWT_MP_SEAT_ID + "' AND MEDIA_ALBUM_ID='" + outObj.RetID + "' ";
+                                    string vQryUpdateStatus = $@"
+                                           {ApiHelper.GetSetContextInfoSql(userId)}
+                                       UPDATE MEDIA_ALBUM_CATEGORY SET 
+                                               IMAGE={SqlLiteral(FileName)},
+                                               IMAGE_PATH={SqlLiteral(relativePath)},
+                                               CUSER = {SqlLiteral(userId)}, 
+                                               CDATETIME = GETDATE()
+                                        WHERE MP_SEAT_ID={SqlLiteral(pJWT_MP_SEAT_ID.ToString())}  
+                                             AND MEDIA_ALBUM_ID={SqlLiteral(outObj.RetID.ToString())}";
                                     _core.ExecNonQuery(vQryUpdateStatus);
 
 
@@ -2435,12 +2641,12 @@ namespace Jabalpur_Office.Controllers
                         string baseFolderPath = _settings.BasePath;
 
                         // Build full file path
-                        string fullFilePath = Path.Combine(baseFolderPath, pImagePath.Replace("/", "\\"));
+                        string? fullFilePath = Path.Combine(baseFolderPath, pImagePath.Replace("/", "\\"));
                         if (!string.IsNullOrWhiteSpace(fullFilePath) && System.IO.File.Exists(fullFilePath))
                         {
                             System.IO.File.Delete(fullFilePath);
                             // ✅ Step 2: Check parent folder
-                            string parentFolder = Path.GetDirectoryName(fullFilePath);
+                            string? parentFolder = Path.GetDirectoryName(fullFilePath);
                             if (!string.IsNullOrWhiteSpace(parentFolder) &&
                                      Directory.Exists(parentFolder) &&
                                     !Directory.EnumerateFileSystemEntries(parentFolder).Any())
@@ -2468,7 +2674,8 @@ namespace Jabalpur_Office.Controllers
                 );
                 var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
                 var filterKeys = ApiHelper.GetFilteredKeys(data);
-                string pImagePath = string.Empty;
+                string? pImagePath = string.Empty;
+                string? userId = pJWT_USERID.ToString();
 
                 if (data["FLAG"]?.ToString() == "SAVE" || data["FLAG"]?.ToString() == "UPDATE")
                 {
@@ -2523,7 +2730,7 @@ namespace Jabalpur_Office.Controllers
                                 try
                                 {
                                     // 🔹 Get MEDIA_DATE (old date if update)
-                                    string pMedia_Date = Convert.ToString(_core.ExecScalarText(
+                                    string? pMedia_Date = Convert.ToString(_core.ExecScalarText(
                                         @"SELECT TOP 1 FORMAT(MEDIA_DATE,'dd-MM-yyyy') 
                                         FROM MEDIA_ALBUM_CATEGORY  
                                         WHERE MP_SEAT_ID=@MP_SEAT_ID AND MEDIA_ALBUM_ID=@MEDIA_ALBUM_ID",
@@ -2577,7 +2784,7 @@ namespace Jabalpur_Office.Controllers
 
                                     //FileName = pCoverId+'_'+Path.GetFileName(file.FileName).Replace(" ", "_").Replace("(", "_").Replace(")", "").Replace("'", "");
 
-                                    string pCoverId = data["MEDIA_ALBUM_ID"]?.ToString();
+                                    string? pCoverId = data["MEDIA_ALBUM_ID"]?.ToString();
                                     string fileName = Path.GetFileName(file.FileName)
                                                         .Replace(" ", "_")
                                                         .Replace("(", "_")
@@ -2605,15 +2812,27 @@ namespace Jabalpur_Office.Controllers
 
                                     string relativePath = $"image/MP_{pJWT_MP_SEAT_ID}/MediaAlbums/{pMedia_Date}/{FileName}";
 
-                                    string vQryUpdateStatus = $"UPDATE MEDIA_ALBUM_DETAILS SET IMAGE=N'" + FileName + "' ,IMAGE_PATH=N'" + relativePath + "' WHERE MP_SEAT_ID='" + pJWT_MP_SEAT_ID + "' AND MEDIA_ALBUM_DET_ID='" + outObj.RetID + "' ";
+                                    string vQryUpdateStatus = $@"
+                                            {ApiHelper.GetSetContextInfoSql(userId)}
+                                        UPDATE MEDIA_ALBUM_DETAILS SET 
+                                               IMAGE={SqlLiteral(FileName)}, 
+                                               IMAGE_PATH={SqlLiteral(relativePath)},
+                                               CUSER={SqlLiteral(userId)},
+                                               CDATETIME=GETDATE()
+                                        WHERE MP_SEAT_ID={SqlLiteral(pJWT_MP_SEAT_ID.ToString())} 
+                                               AND MEDIA_ALBUM_DET_ID={SqlLiteral(outObj.RetID.ToString())}";
                                     _core.ExecNonQuery(vQryUpdateStatus);
                                 }
                                 catch(Exception Ex)
                                 {
-                                    string delQry = $"DELETE FROM MEDIA_ALBUM_DETAILS WHERE MP_SEAT_ID={pJWT_MP_SEAT_ID} AND MEDIA_ALBUM_DET_ID='" + outObj.RetID + "' ";
+                                    string delQry = $@"
+                                            {ApiHelper.GetSetContextInfoSql(userId)}
+                                        DELETE FROM MEDIA_ALBUM_DETAILS 
+                                        WHERE MP_SEAT_ID={SqlLiteral(pJWT_MP_SEAT_ID.ToString())}
+                                              AND MEDIA_ALBUM_DET_ID={SqlLiteral(outObj.RetID.ToString())}";
                                     _core.ExecNonQuery(delQry);
                                     outObj.StatusCode = 500;
-                                    outObj.Message = "File upload failed. Record has been removed.";
+                                    outObj.Message = "File upload failed. Record has been removed.-"+Ex.Message.ToString();
                                     outObj.LoginStatus = pJWT_LOGIN_NAME;
                                 }
 
@@ -2672,23 +2891,12 @@ namespace Jabalpur_Office.Controllers
                         allPaths = dtMAD.AsEnumerable()
                             .Select(r => r["FILE_PATH"]?.ToString())
                             .Where(p => !string.IsNullOrWhiteSpace(p))
+                            .Select (p => p!)
                             .Distinct()
                             .ToList();
 
 
 
-                        /*string pQry = @"SELECT TOP 1 IMAGE_PATH FROM MEDIA_ALBUM_DETAILS  WHERE MP_SEAT_ID = @MP_SEAT_ID AND MEDIA_ALBUM_ID=@MEDIA_ALBUM_ID AND MEDIA_ALBUM_DET_ID=@MEDIA_ALBUM_DET_ID";
-                        pImagePath = Convert.ToString(
-                                  _core.ExecScalarText(
-                                       pQry,
-                                        new[] {
-                                            new SqlParameter("@MP_SEAT_ID", pJWT_MP_SEAT_ID) ,
-                                            new SqlParameter("@MEDIA_ALBUM_ID",data["MEDIA_ALBUM_ID"]?.ToString()),
-                                            new SqlParameter("@MEDIA_ALBUM_DET_ID",data["MEDIA_ALBUM_DET_ID"]?.ToString())
-
-                                        }
-                                   )
-                               );*/
                     }
 
                     // Step 2: Build SQL parameters (advanced dynamic approach)
@@ -2718,22 +2926,6 @@ namespace Jabalpur_Office.Controllers
                                 }
                             }
 
-                            /*string baseFolderPath = _settings.BasePath;
-                            // Build full file path
-                            string fullFilePath = Path.Combine(baseFolderPath, pImagePath.Replace("/", "\\"));
-                            if (!string.IsNullOrWhiteSpace(fullFilePath) && System.IO.File.Exists(fullFilePath))
-                            {
-                                System.IO.File.Delete(fullFilePath);
-
-                                string parentFolder = Path.GetDirectoryName(fullFilePath);
-                                if (!string.IsNullOrWhiteSpace(parentFolder) &&
-                                         Directory.Exists(parentFolder) &&
-                                        !Directory.EnumerateFileSystemEntries(parentFolder).Any())
-                                {
-                                    Directory.Delete(parentFolder, true); // delete folder if empty
-                                }
-
-                            }*/
                         }
                     }
                 }
@@ -2766,7 +2958,7 @@ namespace Jabalpur_Office.Controllers
             if (dtImages.Rows.Count == 0)
                 return NotFound("No images found.");
 
-            string pID = data["ID"].ToString();
+            string? pID = data["ID"].ToString();
             byte[] pdfBytes;
 
             using (var ms = new MemoryStream())
@@ -2777,9 +2969,9 @@ namespace Jabalpur_Office.Controllers
 
                 foreach (DataRow row in dtImages.Rows)
                 {
-                    string imagePath = row["IMAGE_PATH"].ToString();
-                    string heading = row["IMAGE_TITLE"].ToString();
-                    string fullPath = Path.Combine(_settings.BasePath, imagePath.Replace("/", "\\"));
+                    string? imagePath = row["IMAGE_PATH"].ToString();
+                    string? heading = row["IMAGE_TITLE"].ToString();
+                    string? fullPath = Path.Combine(_settings.BasePath, imagePath.Replace("/", "\\"));
 
                     if (System.IO.File.Exists(fullPath))
                     {
@@ -2803,56 +2995,74 @@ namespace Jabalpur_Office.Controllers
         }
 
 
+        //[HttpPost("GetAlbumCategoryDetails")]
+        //[CheckMenuAccess("VIEW")]
+        //public IActionResult GetAlbumCategoryDetails([FromBody] object input)
+        //{
+        //    return Ok(ExecuteWithHandling(() =>
+        //    {
+        //        var (outObj, rawData) = PrepareWrapperAndData<WrapperListData>(input ?? new { });
+        //        var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
+        //        var filterKeys = ApiHelper.GetFilteredKeys(data);
+
+        //        // Extract search, paging
+        //        var (pSearch, pageIndex, pageSize) = ApiHelper.GetSearchAndPagingObject(data);
+
+        //        // Step 2: Build SQL parameters (advanced dynamic approach)
+        //        var (paramList, pStatus, pMsg, pTotalCount, pWhere) = SqlParamBuilderWithAdvanced.BuildAdvanced(
+        //            data: data,
+        //            keys: filterKeys,
+        //            mpSeatId: pJWT_MP_SEAT_ID,
+        //            includeTotalCount: true,
+        //            includeWhere: true,
+        //            pageIndex: pageIndex,
+        //            pageSize: pageSize
+        //        );
+
+
+
+        //        var pGrandTotalCount = new SqlParameter("@pGrandTotalCount", SqlDbType.Int)
+        //        {
+        //            Direction = ParameterDirection.Output
+        //        };
+        //        paramList.Add(pGrandTotalCount);
+                
+
+        //        DataTable dt = _core.ExecProcDt("ReactAlbumCategoryDetails", paramList.ToArray());
+        //        ApiHelper.SetDataTableListOutput(dt, outObj);
+        //        SetOutput(pStatus, pMsg, outObj);
+
+        //        // Read @pTotalAmount output value safely
+        //        if (pGrandTotalCount.Value != DBNull.Value)
+        //        {
+        //            outObj.ExtraData["GrandTotalCount"] = Convert.ToInt32(pGrandTotalCount.Value);
+        //        }
+
+        //        // ✅ Apply pagination only if both values are set
+        //        if (pTotalCount != null && pageIndex.HasValue && pageSize.HasValue)
+        //        {
+        //            PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString() ?? "0", pageIndex.Value, pageSize.Value);
+        //        }
+
+        //        return outObj;
+
+        //    }, nameof(GetAlbumCategoryDetails), out _, skipTokenCheck: false));
+        //}
+
         [HttpPost("GetAlbumCategoryDetails")]
         [CheckMenuAccess("VIEW")]
         public IActionResult GetAlbumCategoryDetails([FromBody] object input)
         {
             return Ok(ExecuteWithHandling(() =>
             {
-                var (outObj, rawData) = PrepareWrapperAndData<WrapperListData>(input ?? new { });
-                var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
-                var filterKeys = ApiHelper.GetFilteredKeys(data);
-
-                // Extract search, paging
-                var (pSearch, pageIndex, pageSize) = ApiHelper.GetSearchAndPagingObject(data);
-
-                // Step 2: Build SQL parameters (advanced dynamic approach)
-                var (paramList, pStatus, pMsg, pTotalCount, pWhere) = SqlParamBuilderWithAdvanced.BuildAdvanced(
-                    data: data,
-                    keys: filterKeys,
-                    mpSeatId: pJWT_MP_SEAT_ID,
-                    includeTotalCount: true,
-                    includeWhere: true,
-                    pageIndex: pageIndex,
-                    pageSize: pageSize
-                );
-
-
-
-                var pGrandTotalCount = new SqlParameter("@pGrandTotalCount", SqlDbType.Int)
-                {
-                    Direction = ParameterDirection.Output
-                };
-                paramList.Add(pGrandTotalCount);
-                
-
-                DataTable dt = _core.ExecProcDt("ReactAlbumCategoryDetails", paramList.ToArray());
-                ApiHelper.SetDataTableListOutput(dt, outObj);
-                SetOutput(pStatus, pMsg, outObj);
-
-                // Read @pTotalAmount output value safely
-                if (pGrandTotalCount.Value != DBNull.Value)
-                {
-                    outObj.ExtraData["GrandTotalCount"] = Convert.ToInt32(pGrandTotalCount.Value);
-                }
-
-                // ✅ Apply pagination only if both values are set
-                if (pTotalCount != null && pageIndex.HasValue && pageSize.HasValue)
-                {
-                    PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString(), pageIndex.Value, pageSize.Value);
-                }
-
-                return outObj;
+                return ExecuteUniversalList(input, "ReactAlbumCategoryDetails", new List<OutParamSpec>
+                     {
+                         new OutParamSpec
+                         {
+                             Name = "GrandTotalCount",
+                             Type = SqlDbType.Int
+                         }
+                      });
 
             }, nameof(GetAlbumCategoryDetails), out _, skipTokenCheck: false));
         }
@@ -2869,8 +3079,10 @@ namespace Jabalpur_Office.Controllers
                 );
                 var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
                 var filterKeys = ApiHelper.GetFilteredKeys(data);
-                string pImagePath = string.Empty;
-                string flag = data.ContainsKey("FLAG") ? data["FLAG"]?.ToString() ?? "" : "";
+                string? pImagePath = string.Empty;
+                string? flag = data.ContainsKey("FLAG") ? data["FLAG"]?.ToString() ?? "" : "";
+                string? userId = pJWT_USERID.ToString();
+
                 if (flag =="SAVE")
                 {
                     if (!(files != null && files.Count > 0))
@@ -2993,7 +3205,19 @@ namespace Jabalpur_Office.Controllers
                             //await file.CopyToAsync(stream); // file is IFormFile
                             file.CopyTo(stream); // sync version
                         }
-                        string vQryUpdateStatus = $"UPDATE ALBUM_CATEGORY SET IMAGE_NAME=N'" + FileName + "' ,IMAGE_PATH=N'" + relativePath + "' WHERE MP_SEAT_ID='" + pJWT_MP_SEAT_ID + "' AND ALBUM_CAT_ID='" + outObj.RetID + "' ";
+
+
+                        string vQryUpdateStatus = $@"
+                            {ApiHelper.GetSetContextInfoSql(userId)}
+
+                           UPDATE ALBUM_CATEGORY 
+                              SET IMAGE_NAME={SqlLiteral(FileName)},
+                                  IMAGE_PATH={SqlLiteral(relativePath)},
+                                  CUSER={SqlLiteral(userId)},
+                                  CDATETIME= GETDATE()
+                            WHERE MP_SEAT_ID={SqlLiteral(pJWT_MP_SEAT_ID.ToString())} 
+                                  AND ALBUM_CAT_ID={SqlLiteral(outObj.RetID.ToString())}";
+                        
                         _core.ExecNonQuery(vQryUpdateStatus);
 
                     }
@@ -3041,8 +3265,10 @@ namespace Jabalpur_Office.Controllers
                 );
                 var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
                 var filterKeys = ApiHelper.GetFilteredKeys(data);
-                string pImagePath = string.Empty;
-                string flag = data.ContainsKey("FLAG") ? data["FLAG"]?.ToString() ?? "" : "";
+                string? pImagePath = string.Empty;
+                string? flag = data.ContainsKey("FLAG") ? data["FLAG"]?.ToString() ?? "" : "";
+                string? userId = pJWT_USERID.ToString();
+
                 if (flag == "SAVE" || flag == "UPDATE")
                 {
                     if (!(files != null && files.Count > 0))
@@ -3125,15 +3351,28 @@ namespace Jabalpur_Office.Controllers
 
                                     string relativePath = $"image/MP_{pJWT_MP_SEAT_ID}/Albums/{FileName}";
 
-                                    string vQryUpdateStatus = $"UPDATE ALBUM_DETAILS SET IMAGE=N'" + FileName + "' ,IMAGE_PATH=N'" + relativePath + "' WHERE MP_SEAT_ID='" + pJWT_MP_SEAT_ID + "' AND ALBUM_DET_ID='" + outObj.RetID + "' ";
+                                    string vQryUpdateStatus = $@"
+                                                {ApiHelper.GetSetContextInfoSql(userId)}
+
+                                            UPDATE ALBUM_DETAILS SET 
+                                                   IMAGE={SqlLiteral(FileName)},
+                                                   IMAGE_PATH={SqlLiteral(relativePath)},
+                                                   CUSER={SqlLiteral(userId)},
+                                                   CDATETIME=GETDATE()
+                                            WHERE MP_SEAT_ID={SqlLiteral(pJWT_MP_SEAT_ID.ToString())}
+                                              AND ALBUM_DET_ID={SqlLiteral(outObj.RetID.ToString())}"; 
                                     _core.ExecNonQuery(vQryUpdateStatus);
                                 }
                                 catch(Exception Ex)
                                 {
-                                    string delQry = $"DELETE FROM ALBUM_DETAILS WHERE MP_SEAT_ID={pJWT_MP_SEAT_ID} AND ALBUM_DET_ID='" + outObj.RetID + "' ";
+                                    string delQry = $@"
+                                            {ApiHelper.GetSetContextInfoSql(userId)}                        
+                                        DELETE FROM ALBUM_DETAILS 
+                                        WHERE MP_SEAT_ID={SqlLiteral(pJWT_MP_SEAT_ID.ToString())}
+                                              AND ALBUM_DET_ID={SqlLiteral(outObj.RetID.ToString())}";
                                     _core.ExecNonQuery(delQry);
                                     outObj.StatusCode = 500;
-                                    outObj.Message = "File upload failed. Record has been removed.";
+                                    outObj.Message = "File upload failed. Record has been removed.-"+Ex.Message.ToString();
                                     outObj.LoginStatus = pJWT_LOGIN_NAME;
                                 }
                             }
@@ -3194,19 +3433,7 @@ namespace Jabalpur_Office.Controllers
                             .ToList();
 
 
-                        /* Date :- 28112025
-                         * string pQry = @"SELECT TOP 1 IMAGE_PATH FROM ALBUM_DETAILS  WHERE MP_SEAT_ID = @MP_SEAT_ID AND ALBUM_CAT_ID=@ALBUM_CAT_ID AND ALBUM_DET_ID=@ALBUM_DET_ID";
-                        pImagePath = Convert.ToString(
-                                  _core.ExecScalarText(
-                                       pQry,
-                                        new[] {
-                                    new SqlParameter("@MP_SEAT_ID", pJWT_MP_SEAT_ID) ,
-                                    new SqlParameter("@ALBUM_CAT_ID",data["ALBUM_CAT_ID"]?.ToString()),
-                                    new SqlParameter("@ALBUM_DET_ID",data["ALBUM_DET_ID"]?.ToString())
-
-                                        }
-                                   )
-                               );*/
+                       
 
                     }
                     // Step 2: Build SQL parameters (advanced dynamic approach)
@@ -3237,22 +3464,7 @@ namespace Jabalpur_Office.Controllers
                                 }
                             }
 
-                            /*string baseFolderPath = _settings.BasePath;
-                            // Build full file path
-                            string fullFilePath = Path.Combine(baseFolderPath, pImagePath.Replace("/", "\\"));
-                            if (!string.IsNullOrWhiteSpace(fullFilePath) && System.IO.File.Exists(fullFilePath))
-                            {
-                                System.IO.File.Delete(fullFilePath);
-
-                                string parentFolder = Path.GetDirectoryName(fullFilePath);
-                                if (!string.IsNullOrWhiteSpace(parentFolder) &&
-                                         Directory.Exists(parentFolder) &&
-                                        !Directory.EnumerateFileSystemEntries(parentFolder).Any())
-                                {
-                                    Directory.Delete(parentFolder, true); // delete folder if empty
-                                }
-
-                            }*/
+                          
                         }
                     }
                 }
@@ -3290,44 +3502,94 @@ namespace Jabalpur_Office.Controllers
 
        
 
+        //[HttpPost("GetBirthdayDetails")]
+        //[CheckMenuAccess("VIEW")]
+        //public IActionResult GetBirthdayDetails([FromBody] object input)
+        //{
+        //    return Ok(ExecuteWithHandling(() =>
+        //    {
+        //        var (outObj, rawData) = PrepareWrapperAndData<WrapperListData>(input ?? new { });
+        //        var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
+        //        var filterKeys = ApiHelper.GetFilteredKeys(data);
+
+        //        // Extract search, paging
+        //        var (pSearch, pageIndex, pageSize) = ApiHelper.GetSearchAndPagingObject(data);
+
+        //        // Step 2: Build SQL parameters (advanced dynamic approach)
+        //        var (paramList, pStatus, pMsg, pTotalCount, pWhere) = SqlParamBuilderWithAdvanced.BuildAdvanced(
+        //            data: data,
+        //            keys: filterKeys,
+        //            mpSeatId: pJWT_MP_SEAT_ID,
+        //            includeTotalCount: true,
+        //            includeWhere: true,
+        //            pageIndex: pageIndex,
+        //            pageSize: pageSize
+        //        );
+
+        //        DataTable dt = _core.ExecProcDt("ReactBirthdayDetails", paramList.ToArray());
+        //        ApiHelper.SetDataTableListOutput(dt, outObj);
+        //        SetOutput(pStatus, pMsg, outObj);
+
+        //        // ✅ Apply pagination only if both values are set
+        //        if (pTotalCount != null && pageIndex.HasValue && pageSize.HasValue)
+        //        {
+        //            PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString() ?? "0", pageIndex.Value, pageSize.Value);
+        //        }
+
+        //        return outObj;
+
+        //    }, nameof(GetBirthdayDetails), out _, skipTokenCheck: false));
+        //}
+
         [HttpPost("GetBirthdayDetails")]
         [CheckMenuAccess("VIEW")]
         public IActionResult GetBirthdayDetails([FromBody] object input)
         {
             return Ok(ExecuteWithHandling(() =>
             {
-                var (outObj, rawData) = PrepareWrapperAndData<WrapperListData>(input ?? new { });
-                var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
-                var filterKeys = ApiHelper.GetFilteredKeys(data);
-
-                // Extract search, paging
-                var (pSearch, pageIndex, pageSize) = ApiHelper.GetSearchAndPagingObject(data);
-
-                // Step 2: Build SQL parameters (advanced dynamic approach)
-                var (paramList, pStatus, pMsg, pTotalCount, pWhere) = SqlParamBuilderWithAdvanced.BuildAdvanced(
-                    data: data,
-                    keys: filterKeys,
-                    mpSeatId: pJWT_MP_SEAT_ID,
-                    includeTotalCount: true,
-                    includeWhere: true,
-                    pageIndex: pageIndex,
-                    pageSize: pageSize
-                );
-
-                DataTable dt = _core.ExecProcDt("ReactBirthdayDetails", paramList.ToArray());
-                ApiHelper.SetDataTableListOutput(dt, outObj);
-                SetOutput(pStatus, pMsg, outObj);
-
-                // ✅ Apply pagination only if both values are set
-                if (pTotalCount != null && pageIndex.HasValue && pageSize.HasValue)
-                {
-                    PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString() , pageIndex.Value, pageSize.Value);
-                }
-
-                return outObj;
+                return ExecuteUniversalList(input, "ReactBirthdayDetails");
 
             }, nameof(GetBirthdayDetails), out _, skipTokenCheck: false));
         }
+
+        //[HttpPost("GetAnniversaryDetails")]
+        //[CheckMenuAccess("VIEW")]
+        //public IActionResult GetAnniversaryDetails([FromBody] object input)
+        //{
+        //    return Ok(ExecuteWithHandling(() =>
+        //    {
+        //        var (outObj, rawData) = PrepareWrapperAndData<WrapperListData>(input ?? new { });
+        //        var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
+        //        var filterKeys = ApiHelper.GetFilteredKeys(data);
+
+        //        // Extract search, paging
+        //        var (pSearch, pageIndex, pageSize) = ApiHelper.GetSearchAndPagingObject(data);
+
+        //        // Step 2: Build SQL parameters (advanced dynamic approach)
+        //        var (paramList, pStatus, pMsg, pTotalCount, pWhere) = SqlParamBuilderWithAdvanced.BuildAdvanced(
+        //            data: data,
+        //            keys: filterKeys,
+        //            mpSeatId: pJWT_MP_SEAT_ID,
+        //            includeTotalCount: true,
+        //            includeWhere: true,
+        //            pageIndex: pageIndex,
+        //            pageSize: pageSize
+        //        );
+
+        //        DataTable dt = _core.ExecProcDt("ReactAnniversaryDetails", paramList.ToArray());
+        //        ApiHelper.SetDataTableListOutput(dt, outObj);
+        //        SetOutput(pStatus, pMsg, outObj);
+
+        //        // ✅ Apply pagination only if both values are set
+        //        if (pTotalCount != null && pageIndex.HasValue && pageSize.HasValue)
+        //        {
+        //            PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString() ?? "0", pageIndex.Value, pageSize.Value);
+        //        }
+
+        //        return outObj;
+
+        //    }, nameof(GetAnniversaryDetails), out _, skipTokenCheck: false));
+        //}
 
         [HttpPost("GetAnniversaryDetails")]
         [CheckMenuAccess("VIEW")]
@@ -3335,40 +3597,12 @@ namespace Jabalpur_Office.Controllers
         {
             return Ok(ExecuteWithHandling(() =>
             {
-                var (outObj, rawData) = PrepareWrapperAndData<WrapperListData>(input ?? new { });
-                var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
-                var filterKeys = ApiHelper.GetFilteredKeys(data);
-
-                // Extract search, paging
-                var (pSearch, pageIndex, pageSize) = ApiHelper.GetSearchAndPagingObject(data);
-
-                // Step 2: Build SQL parameters (advanced dynamic approach)
-                var (paramList, pStatus, pMsg, pTotalCount, pWhere) = SqlParamBuilderWithAdvanced.BuildAdvanced(
-                    data: data,
-                    keys: filterKeys,
-                    mpSeatId: pJWT_MP_SEAT_ID,
-                    includeTotalCount: true,
-                    includeWhere: true,
-                    pageIndex: pageIndex,
-                    pageSize: pageSize
-                );
-
-                DataTable dt = _core.ExecProcDt("ReactAnniversaryDetails", paramList.ToArray());
-                ApiHelper.SetDataTableListOutput(dt, outObj);
-                SetOutput(pStatus, pMsg, outObj);
-
-                // ✅ Apply pagination only if both values are set
-                if (pTotalCount != null && pageIndex.HasValue && pageSize.HasValue)
-                {
-                    PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString(), pageIndex.Value, pageSize.Value);
-                }
-
-                return outObj;
+                return ExecuteUniversalList(input, "ReactAnniversaryDetails");
 
             }, nameof(GetAnniversaryDetails), out _, skipTokenCheck: false));
         }
 
-        
+
         [HttpPost("CrudAnniversaryBirthdayDetails")]
         [CheckMenuAccess("AUTO")]
         public IActionResult CrudAnniversaryBirthdayDetails([FromForm] string input, [FromForm] List<IFormFile> files)
@@ -3513,68 +3747,92 @@ namespace Jabalpur_Office.Controllers
         }
 
         //19082026
+        //[HttpPost("GetSwechchmadMasterDetails")]
+        //[CheckMenuAccess("VIEW")]
+        //public IActionResult GetSwechchmadMasterDetails([FromBody] object input)
+        //{
+        //    return Ok(ExecuteWithHandling(() =>
+        //    {
+        //        var (outObj, rawData) = PrepareWrapperAndData<WrapperListData>(input ?? new { });
+        //        var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
+        //        var filterKeys = ApiHelper.GetFilteredKeys(data);
+
+        //        // Extract search, paging
+        //        var (pSearch, pageIndex, pageSize) = ApiHelper.GetSearchAndPagingObject(data);
+
+        //        // Step 2: Build SQL parameters (advanced dynamic approach)
+        //        var (paramList, pStatus, pMsg, pTotalCount, pWhere) = SqlParamBuilderWithAdvanced.BuildAdvanced(
+        //            data: data,
+        //            keys: filterKeys,
+        //            mpSeatId: pJWT_MP_SEAT_ID,
+        //            includeTotalCount: true,
+        //            includeWhere: true,
+        //            pageIndex: pageIndex,
+        //            pageSize: pageSize
+        //        );
+
+        //        var pTotalAmount = new SqlParameter("@pTotalAmount", SqlDbType.Decimal)
+        //        {
+        //            Precision = 18,
+        //            Scale = 2,
+        //            Direction = ParameterDirection.Output
+        //        };
+        //        paramList.Add(pTotalAmount);
+        //        var pTotalAspectAmount = new SqlParameter("@pTotalAspectAmount", SqlDbType.Decimal)
+        //        {
+        //            Precision = 18,
+        //            Scale = 2,
+        //            Direction = ParameterDirection.Output
+        //        };
+        //        paramList.Add(pTotalAspectAmount);
+        //        DataTable dt = _core.ExecProcDt("ReactSwechchmadMasterDetails", paramList.ToArray());
+        //        ApiHelper.SetDataTableListOutput(dt, outObj);
+        //        SetOutput(pStatus, pMsg, outObj);
+
+        //        if (outObj.StatusCode ==200)
+        //        {
+        //            if (pTotalAmount.Value != DBNull.Value)
+        //            {
+        //                outObj.ExtraData["TotalAmount"] = Convert.ToDecimal(pTotalAmount.Value);
+        //            }
+        //            if (pTotalAspectAmount.Value != DBNull.Value)
+        //            {
+        //                outObj.ExtraData["TotalAspectAmount"] = Convert.ToDecimal(pTotalAspectAmount.Value);
+        //            }
+                 
+        //        }
+
+        //        // ✅ Apply pagination only if both values are set
+        //        if (pTotalCount != null && pageIndex.HasValue && pageSize.HasValue)
+        //        {
+        //            PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString() ?? "0", pageIndex.Value, pageSize.Value);
+        //        }
+
+        //        return outObj;
+
+        //    }, nameof(GetSwechchmadMasterDetails), out _, skipTokenCheck: false));
+        //}
+
+
         [HttpPost("GetSwechchmadMasterDetails")]
         [CheckMenuAccess("VIEW")]
         public IActionResult GetSwechchmadMasterDetails([FromBody] object input)
         {
             return Ok(ExecuteWithHandling(() =>
             {
-                var (outObj, rawData) = PrepareWrapperAndData<WrapperListData>(input ?? new { });
-                var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
-                var filterKeys = ApiHelper.GetFilteredKeys(data);
-
-                // Extract search, paging
-                var (pSearch, pageIndex, pageSize) = ApiHelper.GetSearchAndPagingObject(data);
-
-                // Step 2: Build SQL parameters (advanced dynamic approach)
-                var (paramList, pStatus, pMsg, pTotalCount, pWhere) = SqlParamBuilderWithAdvanced.BuildAdvanced(
-                    data: data,
-                    keys: filterKeys,
-                    mpSeatId: pJWT_MP_SEAT_ID,
-                    includeTotalCount: true,
-                    includeWhere: true,
-                    pageIndex: pageIndex,
-                    pageSize: pageSize
-                );
-
-                var pTotalAmount = new SqlParameter("@pTotalAmount", SqlDbType.Decimal)
-                {
-                    Precision = 18,
-                    Scale = 2,
-                    Direction = ParameterDirection.Output
-                };
-                paramList.Add(pTotalAmount);
-                var pTotalAspectAmount = new SqlParameter("@pTotalAspectAmount", SqlDbType.Decimal)
-                {
-                    Precision = 18,
-                    Scale = 2,
-                    Direction = ParameterDirection.Output
-                };
-                paramList.Add(pTotalAspectAmount);
-                DataTable dt = _core.ExecProcDt("ReactSwechchmadMasterDetails", paramList.ToArray());
-                ApiHelper.SetDataTableListOutput(dt, outObj);
-                SetOutput(pStatus, pMsg, outObj);
-
-                if (outObj.StatusCode ==200)
-                {
-                    if (pTotalAmount.Value != DBNull.Value)
-                    {
-                        outObj.ExtraData["TotalAmount"] = Convert.ToDecimal(pTotalAmount.Value);
-                    }
-                    if (pTotalAspectAmount.Value != DBNull.Value)
-                    {
-                        outObj.ExtraData["TotalAspectAmount"] = Convert.ToDecimal(pTotalAspectAmount.Value);
-                    }
-                 
-                }
-
-                // ✅ Apply pagination only if both values are set
-                if (pTotalCount != null && pageIndex.HasValue && pageSize.HasValue)
-                {
-                    PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString(), pageIndex.Value, pageSize.Value);
-                }
-
-                return outObj;
+                return ExecuteUniversalList(input, "ReactSwechchmadMasterDetails", new List<OutParamSpec>
+                     {
+                         new OutParamSpec
+                         {
+                             Name = "TotalAmount",
+                             Type = SqlDbType.Decimal
+                         },
+                         new OutParamSpec
+                         {
+                             Name = "TotalAspectAmount",
+                             Type = SqlDbType.Decimal
+                         }
+                      });
 
             }, nameof(GetSwechchmadMasterDetails), out _, skipTokenCheck: false));
         }
@@ -3620,8 +3878,9 @@ namespace Jabalpur_Office.Controllers
                  );
                 var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
                 var filterKeys = ApiHelper.GetFilteredKeys(data);
-                string pImagePath = string.Empty;
-                string flag = data.ContainsKey("FLAG") ? data["FLAG"]?.ToString() ?? "" : "";
+                string? pImagePath = string.Empty;
+                string? flag = data.ContainsKey("FLAG") ? data["FLAG"]?.ToString() ?? "" : "";
+                string userId = pJWT_USERID.ToString();
 
                 if (flag == "SAVE" )
                 {
@@ -3727,7 +3986,16 @@ namespace Jabalpur_Office.Controllers
                             }
 
                             // Update DB safely
-                            string updateQry = $"UPDATE SWECCHAMAD_DOCUMENTS SET DOC_NAME = '" + fileName + "', FILEPATH = '"+relativePath+ "' WHERE MP_SEAT_ID='" + pJWT_MP_SEAT_ID + "' AND ID='"+ outObj.RetID + "' ";
+                            string updateQry = $@"
+                                    {ApiHelper.GetSetContextInfoSql(userId)}
+
+                                UPDATE SWECCHAMAD_DOCUMENTS SET 
+                                      DOC_NAME ={SqlLiteral(fileName)},
+                                      FILEPATH = {SqlLiteral(relativePath)},
+                                        CUSER={SqlLiteral(userId)},
+                                        CDATETIME=GETDATE()
+                                WHERE MP_SEAT_ID={SqlLiteral(pJWT_MP_SEAT_ID.ToString())} 
+                                     AND ID={SqlLiteral(outObj.RetID.ToString())}";
                             _core.ExecNonQuery(updateQry);
                         }
                     }
@@ -3740,7 +4008,7 @@ namespace Jabalpur_Office.Controllers
                         {
                             System.IO.File.Delete(fullFilePath);
 
-                            string parentFolder = Path.GetDirectoryName(fullFilePath);
+                            string? parentFolder = Path.GetDirectoryName(fullFilePath);
                             if (!string.IsNullOrEmpty(parentFolder) &&
                                 Directory.Exists(parentFolder) &&
                                 !Directory.EnumerateFileSystemEntries(parentFolder).Any())
@@ -3756,107 +4024,141 @@ namespace Jabalpur_Office.Controllers
         }
 
         //19082026
+        //[HttpPost("GetSwechchmadDocumentDetails")]
+        //[CheckMenuAccess("VIEW")]
+        //public IActionResult GetSwechchmadDocumentDetails([FromBody] object input)
+        //{
+        //    return Ok(ExecuteWithHandling(() =>
+        //    {
+        //        var (outObj, rawData) = PrepareWrapperAndData<WrapperListData>(input ?? new { });
+
+        //        var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
+        //        var filterKeys = ApiHelper.GetFilteredKeys(data);
+
+        //        // Step 2: Build SQL parameters (advanced dynamic approach)
+        //        var (paramList, pStatus, pMsg, _, _) = SqlParamBuilderWithAdvanced.BuildAdvanced(
+        //            data: data,
+        //            keys: filterKeys,
+        //            mpSeatId: pJWT_MP_SEAT_ID,
+        //            includeTotalCount: false,
+        //            includeWhere: false
+
+        //        );
+
+        //        DataTable dt = _core.ExecProcDt("ReactSwechchmadDocumentDetails", paramList.ToArray());
+        //        ApiHelper.SetDataTableListOutput(dt, outObj);
+        //        SetOutput(pStatus, pMsg, outObj);
+        //        return outObj;
+        //    }, nameof(GetSwechchmadDocumentDetails), out _, skipTokenCheck: false));
+        //}
+
+
         [HttpPost("GetSwechchmadDocumentDetails")]
         [CheckMenuAccess("VIEW")]
         public IActionResult GetSwechchmadDocumentDetails([FromBody] object input)
         {
             return Ok(ExecuteWithHandling(() =>
             {
-                var (outObj, rawData) = PrepareWrapperAndData<WrapperListData>(input ?? new { });
+                return ExecuteUniversalListWithoutPagination(input, "ReactSwechchmadDocumentDetails");
 
-                var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
-                var filterKeys = ApiHelper.GetFilteredKeys(data);
-
-                // Step 2: Build SQL parameters (advanced dynamic approach)
-                var (paramList, pStatus, pMsg, _, _) = SqlParamBuilderWithAdvanced.BuildAdvanced(
-                    data: data,
-                    keys: filterKeys,
-                    mpSeatId: pJWT_MP_SEAT_ID,
-                    includeTotalCount: false,
-                    includeWhere: false
-
-                );
-
-                DataTable dt = _core.ExecProcDt("ReactSwechchmadDocumentDetails", paramList.ToArray());
-                ApiHelper.SetDataTableListOutput(dt, outObj);
-                SetOutput(pStatus, pMsg, outObj);
-                return outObj;
             }, nameof(GetSwechchmadDocumentDetails), out _, skipTokenCheck: false));
         }
 
-
         //19082026
+        //[HttpPost("GetSwechchmadDetails")]
+        //[CheckMenuAccess("VIEW")]
+        //public IActionResult GetSwechchmadDetails([FromBody] object input)
+        //{
+        //    return Ok(ExecuteWithHandling(() =>
+        //    {
+        //        var (outObj, rawData) = PrepareWrapperAndData<WrapperListData>(input ?? new { });
+        //        var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
+        //        var filterKeys = ApiHelper.GetFilteredKeys(data);
+
+        //        // Extract search, paging
+        //        var (pSearch, pageIndex, pageSize) = ApiHelper.GetSearchAndPagingObject(data);
+
+        //        // Step 2: Build SQL parameters (advanced dynamic approach)
+        //        var (paramList, pStatus, pMsg, pTotalCount, pWhere) = SqlParamBuilderWithAdvanced.BuildAdvanced(
+        //            data: data,
+        //            keys: filterKeys,
+        //            mpSeatId: pJWT_MP_SEAT_ID,
+        //            includeTotalCount: true,
+        //            includeWhere: true,
+        //            pageIndex: pageIndex,
+        //            pageSize: pageSize
+        //        );
+
+        //        var pTotalAmount = new SqlParameter("@pTotalAmount", SqlDbType.Decimal)
+        //        {
+        //            Precision = 18,
+        //            Scale = 2,
+        //            Direction = ParameterDirection.Output
+        //        };
+        //        paramList.Add(pTotalAmount);
+        //        var pTotalAspectAmount = new SqlParameter("@pTotalAspectAmount", SqlDbType.Decimal)
+        //        {
+        //            Precision = 18,
+        //            Scale = 2,
+        //            Direction = ParameterDirection.Output
+        //        };
+        //        paramList.Add(pTotalAspectAmount);
+        //        DataSet ds = _core.ExecProcDs("ReactSwechchmadDetails", paramList.ToArray());
+        //        DataTable dt = (ds != null && ds.Tables.Count > 0) ? ds.Tables[0] : new DataTable();
+        //        // DataTable dt = _core.ExecProcDt("ReactSwechchmadDetails", paramList.ToArray());
+        //        ApiHelper.SetDataTableListOutput(dt, outObj);
+        //        SetOutput(pStatus, pMsg, outObj);
+
+        //        if (outObj.StatusCode == 200)
+        //        {
+        //            if (pTotalAmount.Value != DBNull.Value)
+        //            {
+        //                outObj.ExtraData["TotalAmount"] = Convert.ToDecimal(pTotalAmount.Value);
+        //            }
+        //            if (pTotalAspectAmount.Value != DBNull.Value)
+        //            {
+        //                outObj.ExtraData["TotalAspectAmount"] = Convert.ToDecimal(pTotalAspectAmount.Value);
+        //            }
+
+        //        }
+
+        //        // ✅ Apply pagination only if both values are set
+        //        if (pTotalCount != null && pageIndex.HasValue && pageSize.HasValue)
+        //        {
+        //            PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString() ?? "0", pageIndex.Value, pageSize.Value);
+        //        }
+
+        //        // COLUMN LIST (Table 1)
+        //        if (ds.Tables.Count > 1 && ds.Tables[1] != null && ds.Tables[1].Rows.Count > 0)
+        //        {
+        //            outObj.ExtraData["COLUMN_LIST"] =
+        //               ds.Tables[1].Rows[0]["COLUMN_JSON"]?.ToString() ?? "[]";
+        //        }
+
+        //        return outObj;
+
+        //    }, nameof(GetSwechchmadDetails), out _, skipTokenCheck: false));
+        //}
+
         [HttpPost("GetSwechchmadDetails")]
         [CheckMenuAccess("VIEW")]
         public IActionResult GetSwechchmadDetails([FromBody] object input)
         {
             return Ok(ExecuteWithHandling(() =>
             {
-                var (outObj, rawData) = PrepareWrapperAndData<WrapperListData>(input ?? new { });
-                var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
-                var filterKeys = ApiHelper.GetFilteredKeys(data);
-
-                // Extract search, paging
-                var (pSearch, pageIndex, pageSize) = ApiHelper.GetSearchAndPagingObject(data);
-
-                // Step 2: Build SQL parameters (advanced dynamic approach)
-                var (paramList, pStatus, pMsg, pTotalCount, pWhere) = SqlParamBuilderWithAdvanced.BuildAdvanced(
-                    data: data,
-                    keys: filterKeys,
-                    mpSeatId: pJWT_MP_SEAT_ID,
-                    includeTotalCount: true,
-                    includeWhere: true,
-                    pageIndex: pageIndex,
-                    pageSize: pageSize
-                );
-
-                var pTotalAmount = new SqlParameter("@pTotalAmount", SqlDbType.Decimal)
-                {
-                    Precision = 18,
-                    Scale = 2,
-                    Direction = ParameterDirection.Output
-                };
-                paramList.Add(pTotalAmount);
-                var pTotalAspectAmount = new SqlParameter("@pTotalAspectAmount", SqlDbType.Decimal)
-                {
-                    Precision = 18,
-                    Scale = 2,
-                    Direction = ParameterDirection.Output
-                };
-                paramList.Add(pTotalAspectAmount);
-                DataSet ds = _core.ExecProcDs("ReactSwechchmadDetails", paramList.ToArray());
-                DataTable dt = (ds != null && ds.Tables.Count > 0) ? ds.Tables[0] : new DataTable();
-                // DataTable dt = _core.ExecProcDt("ReactSwechchmadDetails", paramList.ToArray());
-                ApiHelper.SetDataTableListOutput(dt, outObj);
-                SetOutput(pStatus, pMsg, outObj);
-
-                if (outObj.StatusCode == 200)
-                {
-                    if (pTotalAmount.Value != DBNull.Value)
-                    {
-                        outObj.ExtraData["TotalAmount"] = Convert.ToDecimal(pTotalAmount.Value);
-                    }
-                    if (pTotalAspectAmount.Value != DBNull.Value)
-                    {
-                        outObj.ExtraData["TotalAspectAmount"] = Convert.ToDecimal(pTotalAspectAmount.Value);
-                    }
-
-                }
-
-                // ✅ Apply pagination only if both values are set
-                if (pTotalCount != null && pageIndex.HasValue && pageSize.HasValue)
-                {
-                    PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString(), pageIndex.Value, pageSize.Value);
-                }
-
-                // COLUMN LIST (Table 1)
-                if (ds.Tables.Count > 1 && ds.Tables[1] != null && ds.Tables[1].Rows.Count > 0)
-                {
-                    outObj.ExtraData["COLUMN_LIST"] =
-                       ds.Tables[1].Rows[0]["COLUMN_JSON"]?.ToString() ?? "[]";
-                }
-
-                return outObj;
+                return ExecuteUniversalList(input, "ReactSwechchmadDetails", new List<OutParamSpec>
+                     {
+                         new OutParamSpec
+                         {
+                             Name = "TotalAmount",
+                             Type = SqlDbType.Decimal
+                         },
+                         new OutParamSpec
+                         {
+                             Name = "TotalAspectAmount",
+                             Type = SqlDbType.Decimal
+                         }
+                      });
 
             }, nameof(GetSwechchmadDetails), out _, skipTokenCheck: false));
         }
@@ -3889,41 +4191,52 @@ namespace Jabalpur_Office.Controllers
         }
 
         //19082026
+        //[HttpPost("GetUddhesyaMasDetails")]
+        //[CheckMenuAccess("VIEW")]
+        //public IActionResult GetUddhesyaMasDetails([FromBody] object input)
+        //{
+        //    return Ok(ExecuteWithHandling(() =>
+        //    {
+        //        var (outObj, rawData) = PrepareWrapperAndData<WrapperListData>(input ?? new { });
+        //        var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
+        //        var filterKeys = ApiHelper.GetFilteredKeys(data);
+
+        //        // Extract search, paging
+        //        var (pSearch, pageIndex, pageSize) = ApiHelper.GetSearchAndPagingObject(data);
+
+        //        // Step 2: Build SQL parameters (advanced dynamic approach)
+        //        var (paramList, pStatus, pMsg, pTotalCount, pWhere) = SqlParamBuilderWithAdvanced.BuildAdvanced(
+        //            data: data,
+        //            keys: filterKeys,
+        //            mpSeatId: pJWT_MP_SEAT_ID,
+        //            includeTotalCount: true,
+        //            includeWhere: true,
+        //            pageIndex: pageIndex,
+        //            pageSize: pageSize
+        //        );
+
+        //        DataTable dt = _core.ExecProcDt("ReactUddeshyaMasterDetails", paramList.ToArray());
+        //        ApiHelper.SetDataTableListOutput(dt, outObj);
+        //        SetOutput(pStatus, pMsg, outObj);
+
+        //        // ✅ Apply pagination only if both values are set
+        //        if (pTotalCount != null && pageIndex.HasValue && pageSize.HasValue)
+        //        {
+        //            PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString() ?? "0", pageIndex.Value, pageSize.Value);
+        //        }
+
+        //        return outObj;
+
+        //    }, nameof(GetUddhesyaMasDetails), out _, skipTokenCheck: false));
+        //}
+
         [HttpPost("GetUddhesyaMasDetails")]
         [CheckMenuAccess("VIEW")]
         public IActionResult GetUddhesyaMasDetails([FromBody] object input)
         {
             return Ok(ExecuteWithHandling(() =>
             {
-                var (outObj, rawData) = PrepareWrapperAndData<WrapperListData>(input ?? new { });
-                var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
-                var filterKeys = ApiHelper.GetFilteredKeys(data);
-
-                // Extract search, paging
-                var (pSearch, pageIndex, pageSize) = ApiHelper.GetSearchAndPagingObject(data);
-
-                // Step 2: Build SQL parameters (advanced dynamic approach)
-                var (paramList, pStatus, pMsg, pTotalCount, pWhere) = SqlParamBuilderWithAdvanced.BuildAdvanced(
-                    data: data,
-                    keys: filterKeys,
-                    mpSeatId: pJWT_MP_SEAT_ID,
-                    includeTotalCount: true,
-                    includeWhere: true,
-                    pageIndex: pageIndex,
-                    pageSize: pageSize
-                );
-
-                DataTable dt = _core.ExecProcDt("ReactUddeshyaMasterDetails", paramList.ToArray());
-                ApiHelper.SetDataTableListOutput(dt, outObj);
-                SetOutput(pStatus, pMsg, outObj);
-
-                // ✅ Apply pagination only if both values are set
-                if (pTotalCount != null && pageIndex.HasValue && pageSize.HasValue)
-                {
-                    PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString(), pageIndex.Value, pageSize.Value);
-                }
-
-                return outObj;
+                return ExecuteUniversalList(input, "ReactUddeshyaMasterDetails");
 
             }, nameof(GetUddhesyaMasDetails), out _, skipTokenCheck: false));
         }
@@ -3956,41 +4269,52 @@ namespace Jabalpur_Office.Controllers
 
         }
 
+        //[HttpPost("GetProfessionDetails")]
+        //[CheckMenuAccess("VIEW")]
+        //public IActionResult GetProfessionDetails([FromBody] object input)
+        //{
+        //    return Ok(ExecuteWithHandling(() =>
+        //    {
+        //        var (outObj, rawData) = PrepareWrapperAndData<WrapperListData>(input ?? new { });
+        //        var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
+        //        var filterKeys = ApiHelper.GetFilteredKeys(data);
+
+        //        // Extract search, paging
+        //        var (pSearch, pageIndex, pageSize) = ApiHelper.GetSearchAndPagingObject(data);
+
+        //        // Step 2: Build SQL parameters (advanced dynamic approach)
+        //        var (paramList, pStatus, pMsg, pTotalCount, pWhere) = SqlParamBuilderWithAdvanced.BuildAdvanced(
+        //            data: data,
+        //            keys: filterKeys,
+        //            mpSeatId: pJWT_MP_SEAT_ID,
+        //            includeTotalCount: true,
+        //            includeWhere: true,
+        //            pageIndex: pageIndex,
+        //            pageSize: pageSize
+        //        );
+
+        //        DataTable dt = _core.ExecProcDt("ReactProfessionDetails", paramList.ToArray());
+        //        ApiHelper.SetDataTableListOutput(dt, outObj);
+        //        SetOutput(pStatus, pMsg, outObj);
+
+        //        // ✅ Apply pagination only if both values are set
+        //        if (pTotalCount != null && pageIndex.HasValue && pageSize.HasValue)
+        //        {
+        //            PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString() ?? "0", pageIndex.Value, pageSize.Value);
+        //        }
+
+        //        return outObj;
+
+        //    }, nameof(GetProfessionDetails), out _, skipTokenCheck: false));
+        //}
+
         [HttpPost("GetProfessionDetails")]
         [CheckMenuAccess("VIEW")]
         public IActionResult GetProfessionDetails([FromBody] object input)
         {
             return Ok(ExecuteWithHandling(() =>
             {
-                var (outObj, rawData) = PrepareWrapperAndData<WrapperListData>(input ?? new { });
-                var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
-                var filterKeys = ApiHelper.GetFilteredKeys(data);
-
-                // Extract search, paging
-                var (pSearch, pageIndex, pageSize) = ApiHelper.GetSearchAndPagingObject(data);
-
-                // Step 2: Build SQL parameters (advanced dynamic approach)
-                var (paramList, pStatus, pMsg, pTotalCount, pWhere) = SqlParamBuilderWithAdvanced.BuildAdvanced(
-                    data: data,
-                    keys: filterKeys,
-                    mpSeatId: pJWT_MP_SEAT_ID,
-                    includeTotalCount: true,
-                    includeWhere: true,
-                    pageIndex: pageIndex,
-                    pageSize: pageSize
-                );
-
-                DataTable dt = _core.ExecProcDt("ReactProfessionDetails", paramList.ToArray());
-                ApiHelper.SetDataTableListOutput(dt, outObj);
-                SetOutput(pStatus, pMsg, outObj);
-
-                // ✅ Apply pagination only if both values are set
-                if (pTotalCount != null && pageIndex.HasValue && pageSize.HasValue)
-                {
-                    PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString(), pageIndex.Value, pageSize.Value);
-                }
-
-                return outObj;
+                return ExecuteUniversalList(input, "ReactProfessionDetails");
 
             }, nameof(GetProfessionDetails), out _, skipTokenCheck: false));
         }
@@ -4050,41 +4374,52 @@ namespace Jabalpur_Office.Controllers
 
         }
 
+        //[HttpPost("GetPurposeMasterDetails")]
+        //[CheckMenuAccess("VIEW")]
+        //public IActionResult GetPurposeMasterDetails([FromBody] object input)
+        //{
+        //    return Ok(ExecuteWithHandling(() =>
+        //    {
+        //        var (outObj, rawData) = PrepareWrapperAndData<WrapperListData>(input ?? new { });
+        //        var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
+        //        var filterKeys = ApiHelper.GetFilteredKeys(data);
+
+        //        // Extract search, paging
+        //        var (pSearch, pageIndex, pageSize) = ApiHelper.GetSearchAndPagingObject(data);
+
+        //        // Step 2: Build SQL parameters (advanced dynamic approach)
+        //        var (paramList, pStatus, pMsg, pTotalCount, pWhere) = SqlParamBuilderWithAdvanced.BuildAdvanced(
+        //            data: data,
+        //            keys: filterKeys,
+        //            mpSeatId: pJWT_MP_SEAT_ID,
+        //            includeTotalCount: true,
+        //            includeWhere: true,
+        //            pageIndex: pageIndex,
+        //            pageSize: pageSize
+        //        );
+
+        //        DataTable dt = _core.ExecProcDt("ReactPurposeMasterDetails", paramList.ToArray());
+        //        ApiHelper.SetDataTableListOutput(dt, outObj);
+        //        SetOutput(pStatus, pMsg, outObj);
+
+        //        // ✅ Apply pagination only if both values are set
+        //        if (pTotalCount != null && pageIndex.HasValue && pageSize.HasValue)
+        //        {
+        //            PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString() ?? "0", pageIndex.Value, pageSize.Value);
+        //        }
+
+        //        return outObj;
+
+        //    }, nameof(GetPurposeMasterDetails), out _, skipTokenCheck: false));
+        //}
+
         [HttpPost("GetPurposeMasterDetails")]
         [CheckMenuAccess("VIEW")]
         public IActionResult GetPurposeMasterDetails([FromBody] object input)
         {
             return Ok(ExecuteWithHandling(() =>
             {
-                var (outObj, rawData) = PrepareWrapperAndData<WrapperListData>(input ?? new { });
-                var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
-                var filterKeys = ApiHelper.GetFilteredKeys(data);
-
-                // Extract search, paging
-                var (pSearch, pageIndex, pageSize) = ApiHelper.GetSearchAndPagingObject(data);
-
-                // Step 2: Build SQL parameters (advanced dynamic approach)
-                var (paramList, pStatus, pMsg, pTotalCount, pWhere) = SqlParamBuilderWithAdvanced.BuildAdvanced(
-                    data: data,
-                    keys: filterKeys,
-                    mpSeatId: pJWT_MP_SEAT_ID,
-                    includeTotalCount: true,
-                    includeWhere: true,
-                    pageIndex: pageIndex,
-                    pageSize: pageSize
-                );
-
-                DataTable dt = _core.ExecProcDt("ReactPurposeMasterDetails", paramList.ToArray());
-                ApiHelper.SetDataTableListOutput(dt, outObj);
-                SetOutput(pStatus, pMsg, outObj);
-
-                // ✅ Apply pagination only if both values are set
-                if (pTotalCount != null && pageIndex.HasValue && pageSize.HasValue)
-                {
-                    PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString(), pageIndex.Value, pageSize.Value);
-                }
-
-                return outObj;
+                return ExecuteUniversalList(input, "ReactPurposeMasterDetails");
 
             }, nameof(GetPurposeMasterDetails), out _, skipTokenCheck: false));
         }
@@ -4116,44 +4451,94 @@ namespace Jabalpur_Office.Controllers
 
         }
 
+        //[HttpPost("GetLetterRecipientMasterDetails")]
+        //[CheckMenuAccess("VIEW")]
+        //public IActionResult GetLetterRecipientMasterDetails([FromBody] object input)
+        //{
+        //    return Ok(ExecuteWithHandling(() =>
+        //    {
+        //        var (outObj, rawData) = PrepareWrapperAndData<WrapperListData>(input ?? new { });
+        //        var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
+        //        var filterKeys = ApiHelper.GetFilteredKeys(data);
+
+        //        // Extract search, paging
+        //        var (pSearch, pageIndex, pageSize) = ApiHelper.GetSearchAndPagingObject(data);
+
+        //        // Step 2: Build SQL parameters (advanced dynamic approach)
+        //        var (paramList, pStatus, pMsg, pTotalCount, pWhere) = SqlParamBuilderWithAdvanced.BuildAdvanced(
+        //            data: data,
+        //            keys: filterKeys,
+        //            mpSeatId: pJWT_MP_SEAT_ID,
+        //            includeTotalCount: true,
+        //            includeWhere: true,
+        //            pageIndex: pageIndex,
+        //            pageSize: pageSize
+        //        );
+
+        //        DataTable dt = _core.ExecProcDt("ReactLetterRecipientMasterDetails", paramList.ToArray());
+        //        ApiHelper.SetDataTableListOutput(dt, outObj);
+        //        SetOutput(pStatus, pMsg, outObj);
+
+        //        // ✅ Apply pagination only if both values are set
+        //        if (pTotalCount != null && pageIndex.HasValue && pageSize.HasValue)
+        //        {
+        //            PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString(), pageIndex.Value, pageSize.Value);
+        //        }
+
+        //        return outObj;
+
+        //    }, nameof(GetLetterRecipientMasterDetails), out _, skipTokenCheck: false));
+        //}
+
         [HttpPost("GetLetterRecipientMasterDetails")]
         [CheckMenuAccess("VIEW")]
         public IActionResult GetLetterRecipientMasterDetails([FromBody] object input)
         {
             return Ok(ExecuteWithHandling(() =>
             {
-                var (outObj, rawData) = PrepareWrapperAndData<WrapperListData>(input ?? new { });
-                var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
-                var filterKeys = ApiHelper.GetFilteredKeys(data);
-
-                // Extract search, paging
-                var (pSearch, pageIndex, pageSize) = ApiHelper.GetSearchAndPagingObject(data);
-
-                // Step 2: Build SQL parameters (advanced dynamic approach)
-                var (paramList, pStatus, pMsg, pTotalCount, pWhere) = SqlParamBuilderWithAdvanced.BuildAdvanced(
-                    data: data,
-                    keys: filterKeys,
-                    mpSeatId: pJWT_MP_SEAT_ID,
-                    includeTotalCount: true,
-                    includeWhere: true,
-                    pageIndex: pageIndex,
-                    pageSize: pageSize
-                );
-
-                DataTable dt = _core.ExecProcDt("ReactLetterRecipientMasterDetails", paramList.ToArray());
-                ApiHelper.SetDataTableListOutput(dt, outObj);
-                SetOutput(pStatus, pMsg, outObj);
-
-                // ✅ Apply pagination only if both values are set
-                if (pTotalCount != null && pageIndex.HasValue && pageSize.HasValue)
-                {
-                    PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString(), pageIndex.Value, pageSize.Value);
-                }
-
-                return outObj;
+                return ExecuteUniversalList(input, "ReactLetterRecipientMasterDetails");
 
             }, nameof(GetLetterRecipientMasterDetails), out _, skipTokenCheck: false));
         }
+
+        //[HttpPost("GetDesignationMasterDetails")]
+        //[CheckMenuAccess("VIEW")]
+        //public IActionResult GetDesignationMasterDetails([FromBody] object input)
+        //{
+        //    return Ok(ExecuteWithHandling(() =>
+        //    {
+        //        var (outObj, rawData) = PrepareWrapperAndData<WrapperListData>(input ?? new { });
+        //        var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
+        //        var filterKeys = ApiHelper.GetFilteredKeys(data);
+
+        //        // Extract search, paging
+        //        var (pSearch, pageIndex, pageSize) = ApiHelper.GetSearchAndPagingObject(data);
+
+        //        // Step 2: Build SQL parameters (advanced dynamic approach)
+        //        var (paramList, pStatus, pMsg, pTotalCount, pWhere) = SqlParamBuilderWithAdvanced.BuildAdvanced(
+        //            data: data,
+        //            keys: filterKeys,
+        //            mpSeatId: pJWT_MP_SEAT_ID,
+        //            includeTotalCount: true,
+        //            includeWhere: true,
+        //            pageIndex: pageIndex,
+        //            pageSize: pageSize
+        //        );
+
+        //        DataTable dt = _core.ExecProcDt("ReactDesignationDetails", paramList.ToArray());
+        //        ApiHelper.SetDataTableListOutput(dt, outObj);
+        //        SetOutput(pStatus, pMsg, outObj);
+
+        //        // ✅ Apply pagination only if both values are set
+        //        if (pTotalCount != null && pageIndex.HasValue && pageSize.HasValue)
+        //        {
+        //            PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString() ?? "0", pageIndex.Value, pageSize.Value);
+        //        }
+
+        //        return outObj;
+
+        //    }, nameof(GetDesignationMasterDetails), out _, skipTokenCheck: false));
+        //}
 
         [HttpPost("GetDesignationMasterDetails")]
         [CheckMenuAccess("VIEW")]
@@ -4161,35 +4546,7 @@ namespace Jabalpur_Office.Controllers
         {
             return Ok(ExecuteWithHandling(() =>
             {
-                var (outObj, rawData) = PrepareWrapperAndData<WrapperListData>(input ?? new { });
-                var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
-                var filterKeys = ApiHelper.GetFilteredKeys(data);
-
-                // Extract search, paging
-                var (pSearch, pageIndex, pageSize) = ApiHelper.GetSearchAndPagingObject(data);
-
-                // Step 2: Build SQL parameters (advanced dynamic approach)
-                var (paramList, pStatus, pMsg, pTotalCount, pWhere) = SqlParamBuilderWithAdvanced.BuildAdvanced(
-                    data: data,
-                    keys: filterKeys,
-                    mpSeatId: pJWT_MP_SEAT_ID,
-                    includeTotalCount: true,
-                    includeWhere: true,
-                    pageIndex: pageIndex,
-                    pageSize: pageSize
-                );
-
-                DataTable dt = _core.ExecProcDt("ReactDesignationDetails", paramList.ToArray());
-                ApiHelper.SetDataTableListOutput(dt, outObj);
-                SetOutput(pStatus, pMsg, outObj);
-
-                // ✅ Apply pagination only if both values are set
-                if (pTotalCount != null && pageIndex.HasValue && pageSize.HasValue)
-                {
-                    PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString(), pageIndex.Value, pageSize.Value);
-                }
-
-                return outObj;
+                return ExecuteUniversalList(input, "ReactDesignationDetails");
 
             }, nameof(GetDesignationMasterDetails), out _, skipTokenCheck: false));
         }
@@ -4248,44 +4605,94 @@ namespace Jabalpur_Office.Controllers
 
         }
 
+        //[HttpPost("GetDepartmentMasterDetails")]
+        //[CheckMenuAccess("VIEW")]
+        //public IActionResult GetDepartmentMasterDetails([FromBody] object input)
+        //{
+        //    return Ok(ExecuteWithHandling(() =>
+        //    {
+        //        var (outObj, rawData) = PrepareWrapperAndData<WrapperListData>(input ?? new { });
+        //        var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
+        //        var filterKeys = ApiHelper.GetFilteredKeys(data);
+
+        //        // Extract search, paging
+        //        var (pSearch, pageIndex, pageSize) = ApiHelper.GetSearchAndPagingObject(data);
+
+        //        // Step 2: Build SQL parameters (advanced dynamic approach)
+        //        var (paramList, pStatus, pMsg, pTotalCount, pWhere) = SqlParamBuilderWithAdvanced.BuildAdvanced(
+        //            data: data,
+        //            keys: filterKeys,
+        //            mpSeatId: pJWT_MP_SEAT_ID,
+        //            includeTotalCount: true,
+        //            includeWhere: true,
+        //            pageIndex: pageIndex,
+        //            pageSize: pageSize
+        //        );
+
+        //        DataTable dt = _core.ExecProcDt("ReactDepartmentMasterDetails", paramList.ToArray());
+        //        ApiHelper.SetDataTableListOutput(dt, outObj);
+        //        SetOutput(pStatus, pMsg, outObj);
+
+        //        // ✅ Apply pagination only if both values are set
+        //        if (pTotalCount != null && pageIndex.HasValue && pageSize.HasValue)
+        //        {
+        //            PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString() ?? "0", pageIndex.Value, pageSize.Value);
+        //        }
+
+        //        return outObj;
+
+        //    }, nameof(GetDepartmentMasterDetails), out _, skipTokenCheck: false));
+        //}
+
         [HttpPost("GetDepartmentMasterDetails")]
         [CheckMenuAccess("VIEW")]
         public IActionResult GetDepartmentMasterDetails([FromBody] object input)
         {
             return Ok(ExecuteWithHandling(() =>
             {
-                var (outObj, rawData) = PrepareWrapperAndData<WrapperListData>(input ?? new { });
-                var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
-                var filterKeys = ApiHelper.GetFilteredKeys(data);
-
-                // Extract search, paging
-                var (pSearch, pageIndex, pageSize) = ApiHelper.GetSearchAndPagingObject(data);
-
-                // Step 2: Build SQL parameters (advanced dynamic approach)
-                var (paramList, pStatus, pMsg, pTotalCount, pWhere) = SqlParamBuilderWithAdvanced.BuildAdvanced(
-                    data: data,
-                    keys: filterKeys,
-                    mpSeatId: pJWT_MP_SEAT_ID,
-                    includeTotalCount: true,
-                    includeWhere: true,
-                    pageIndex: pageIndex,
-                    pageSize: pageSize
-                );
-
-                DataTable dt = _core.ExecProcDt("ReactDepartmentMasterDetails", paramList.ToArray());
-                ApiHelper.SetDataTableListOutput(dt, outObj);
-                SetOutput(pStatus, pMsg, outObj);
-
-                // ✅ Apply pagination only if both values are set
-                if (pTotalCount != null && pageIndex.HasValue && pageSize.HasValue)
-                {
-                    PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString(), pageIndex.Value, pageSize.Value);
-                }
-
-                return outObj;
+                return ExecuteUniversalList(input, "ReactDepartmentMasterDetails");
 
             }, nameof(GetDepartmentMasterDetails), out _, skipTokenCheck: false));
         }
+
+        //[HttpPost("GetTrainMasterDetails")]
+        //[CheckMenuAccess("VIEW")]
+        //public IActionResult GetTrainMasterDetails([FromBody] object input)
+        //{
+        //    return Ok(ExecuteWithHandling(() =>
+        //    {
+        //        var (outObj, rawData) = PrepareWrapperAndData<WrapperListData>(input ?? new { });
+        //        var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
+        //        var filterKeys = ApiHelper.GetFilteredKeys(data);
+
+        //        // Extract search, paging
+        //        var (pSearch, pageIndex, pageSize) = ApiHelper.GetSearchAndPagingObject(data);
+
+        //        // Step 2: Build SQL parameters (advanced dynamic approach)
+        //        var (paramList, pStatus, pMsg, pTotalCount, pWhere) = SqlParamBuilderWithAdvanced.BuildAdvanced(
+        //            data: data,
+        //            keys: filterKeys,
+        //            mpSeatId: pJWT_MP_SEAT_ID,
+        //            includeTotalCount: true,
+        //            includeWhere: true,
+        //            pageIndex: pageIndex,
+        //            pageSize: pageSize
+        //        );
+
+        //        DataTable dt = _core.ExecProcDt("ReactTrainMasterDetails", paramList.ToArray());
+        //        ApiHelper.SetDataTableListOutput(dt, outObj);
+        //        SetOutput(pStatus, pMsg, outObj);
+
+        //        // ✅ Apply pagination only if both values are set
+        //        if (pTotalCount != null && pageIndex.HasValue && pageSize.HasValue)
+        //        {
+        //            PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString() ?? "0", pageIndex.Value, pageSize.Value);
+        //        }
+
+        //        return outObj;
+
+        //    }, nameof(GetTrainMasterDetails), out _, skipTokenCheck: false));
+        //}
 
         [HttpPost("GetTrainMasterDetails")]
         [CheckMenuAccess("VIEW")]
@@ -4293,35 +4700,7 @@ namespace Jabalpur_Office.Controllers
         {
             return Ok(ExecuteWithHandling(() =>
             {
-                var (outObj, rawData) = PrepareWrapperAndData<WrapperListData>(input ?? new { });
-                var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
-                var filterKeys = ApiHelper.GetFilteredKeys(data);
-
-                // Extract search, paging
-                var (pSearch, pageIndex, pageSize) = ApiHelper.GetSearchAndPagingObject(data);
-
-                // Step 2: Build SQL parameters (advanced dynamic approach)
-                var (paramList, pStatus, pMsg, pTotalCount, pWhere) = SqlParamBuilderWithAdvanced.BuildAdvanced(
-                    data: data,
-                    keys: filterKeys,
-                    mpSeatId: pJWT_MP_SEAT_ID,
-                    includeTotalCount: true,
-                    includeWhere: true,
-                    pageIndex: pageIndex,
-                    pageSize: pageSize
-                );
-
-                DataTable dt = _core.ExecProcDt("ReactTrainMasterDetails", paramList.ToArray());
-                ApiHelper.SetDataTableListOutput(dt, outObj);
-                SetOutput(pStatus, pMsg, outObj);
-
-                // ✅ Apply pagination only if both values are set
-                if (pTotalCount != null && pageIndex.HasValue && pageSize.HasValue)
-                {
-                    PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString(), pageIndex.Value, pageSize.Value);
-                }
-
-                return outObj;
+                return ExecuteUniversalList(input, "ReactTrainMasterDetails");
 
             }, nameof(GetTrainMasterDetails), out _, skipTokenCheck: false));
         }
@@ -4353,40 +4732,52 @@ namespace Jabalpur_Office.Controllers
 
         }
 
+        //[HttpPost("GetTrainClassMasterDetails")]
+        //[CheckMenuAccess("VIEW")]
+        //public IActionResult GetTrainClassMasterDetails([FromBody] object input)
+        //{
+        //    return Ok(ExecuteWithHandling(() =>
+        //    {
+        //        var (outObj, rawData) = PrepareWrapperAndData<WrapperListData>(input ?? new { });
+
+        //        var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
+        //        var filterKeys = ApiHelper.GetFilteredKeys(data);
+
+        //        var (pSearch, pageIndex, pageSize) = ApiHelper.GetSearchAndPagingObject(data);
+
+        //        // Step 2: Build SQL parameters (advanced dynamic approach)
+        //        var (paramList, pStatus, pMsg, pTotalCount, pWhere) = SqlParamBuilderWithAdvanced.BuildAdvanced(
+        //            data: data,
+        //            keys: filterKeys,
+        //            mpSeatId: pJWT_MP_SEAT_ID,
+        //            includeTotalCount: true,
+        //            includeWhere: true,
+        //            pageIndex: pageIndex,
+        //            pageSize: pageSize
+
+        //        );
+
+        //        DataTable dt = _core.ExecProcDt("ReactTrainClassMasterDetails", paramList.ToArray());
+        //        ApiHelper.SetDataTableListOutput(dt, outObj);
+        //        SetOutput(pStatus, pMsg, outObj);
+        //        // ✅ Apply pagination only if both values are set
+        //        if (pTotalCount != null && pageIndex.HasValue && pageSize.HasValue)
+        //        {
+        //            PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString() ?? "0", pageIndex.Value, pageSize.Value);
+        //        }
+        //        return outObj;
+        //    }, nameof(GetTrainClassMasterDetails), out _, skipTokenCheck: false));
+        //}
+
+
         [HttpPost("GetTrainClassMasterDetails")]
         [CheckMenuAccess("VIEW")]
         public IActionResult GetTrainClassMasterDetails([FromBody] object input)
         {
             return Ok(ExecuteWithHandling(() =>
             {
-                var (outObj, rawData) = PrepareWrapperAndData<WrapperListData>(input ?? new { });
+                return ExecuteUniversalList(input, "ReactTrainClassMasterDetails");
 
-                var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
-                var filterKeys = ApiHelper.GetFilteredKeys(data);
-
-                var (pSearch, pageIndex, pageSize) = ApiHelper.GetSearchAndPagingObject(data);
-
-                // Step 2: Build SQL parameters (advanced dynamic approach)
-                var (paramList, pStatus, pMsg, pTotalCount, pWhere) = SqlParamBuilderWithAdvanced.BuildAdvanced(
-                    data: data,
-                    keys: filterKeys,
-                    mpSeatId: pJWT_MP_SEAT_ID,
-                    includeTotalCount: true,
-                    includeWhere: true,
-                    pageIndex: pageIndex,
-                    pageSize: pageSize
-
-                );
-
-                DataTable dt = _core.ExecProcDt("ReactTrainClassMasterDetails", paramList.ToArray());
-                ApiHelper.SetDataTableListOutput(dt, outObj);
-                SetOutput(pStatus, pMsg, outObj);
-                // ✅ Apply pagination only if both values are set
-                if (pTotalCount != null && pageIndex.HasValue && pageSize.HasValue)
-                {
-                    PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString(), pageIndex.Value, pageSize.Value);
-                }
-                return outObj;
             }, nameof(GetTrainClassMasterDetails), out _, skipTokenCheck: false));
         }
 
@@ -4417,40 +4808,51 @@ namespace Jabalpur_Office.Controllers
 
         }
 
+        //[HttpPost("GetLanguageMasterDetails")]
+        //[CheckMenuAccess("VIEW")]
+        //public IActionResult GetLanguageMasterDetails([FromBody] object input)
+        //{
+        //    return Ok(ExecuteWithHandling(() =>
+        //    {
+        //        var (outObj, rawData) = PrepareWrapperAndData<WrapperListData>(input ?? new { });
+
+        //        var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
+        //        var filterKeys = ApiHelper.GetFilteredKeys(data);
+
+        //        var (pSearch, pageIndex, pageSize) = ApiHelper.GetSearchAndPagingObject(data);
+
+        //        // Step 2: Build SQL parameters (advanced dynamic approach)
+        //        var (paramList, pStatus, pMsg, pTotalCount, pWhere) = SqlParamBuilderWithAdvanced.BuildAdvanced(
+        //            data: data,
+        //            keys: filterKeys,
+        //            mpSeatId: pJWT_MP_SEAT_ID,
+        //            includeTotalCount: true,
+        //            includeWhere: true,
+        //            pageIndex: pageIndex,
+        //            pageSize: pageSize
+
+        //        );
+
+        //        DataTable dt = _core.ExecProcDt("ReactLanguageMasterDetails", paramList.ToArray());
+        //        ApiHelper.SetDataTableListOutput(dt, outObj);
+        //        SetOutput(pStatus, pMsg, outObj);
+        //        // ✅ Apply pagination only if both values are set
+        //        if (pTotalCount != null && pageIndex.HasValue && pageSize.HasValue)
+        //        {
+        //            PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString() ?? "0", pageIndex.Value, pageSize.Value);
+        //        }
+        //        return outObj;
+        //    }, nameof(GetLanguageMasterDetails), out _, skipTokenCheck: false));
+        //}
+
         [HttpPost("GetLanguageMasterDetails")]
         [CheckMenuAccess("VIEW")]
         public IActionResult GetLanguageMasterDetails([FromBody] object input)
         {
             return Ok(ExecuteWithHandling(() =>
             {
-                var (outObj, rawData) = PrepareWrapperAndData<WrapperListData>(input ?? new { });
+                return ExecuteUniversalList(input, "ReactLanguageMasterDetails");
 
-                var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
-                var filterKeys = ApiHelper.GetFilteredKeys(data);
-
-                var (pSearch, pageIndex, pageSize) = ApiHelper.GetSearchAndPagingObject(data);
-
-                // Step 2: Build SQL parameters (advanced dynamic approach)
-                var (paramList, pStatus, pMsg, pTotalCount, pWhere) = SqlParamBuilderWithAdvanced.BuildAdvanced(
-                    data: data,
-                    keys: filterKeys,
-                    mpSeatId: pJWT_MP_SEAT_ID,
-                    includeTotalCount: true,
-                    includeWhere: true,
-                    pageIndex: pageIndex,
-                    pageSize: pageSize
-
-                );
-
-                DataTable dt = _core.ExecProcDt("ReactLanguageMasterDetails", paramList.ToArray());
-                ApiHelper.SetDataTableListOutput(dt, outObj);
-                SetOutput(pStatus, pMsg, outObj);
-                // ✅ Apply pagination only if both values are set
-                if (pTotalCount != null && pageIndex.HasValue && pageSize.HasValue)
-                {
-                    PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString(), pageIndex.Value, pageSize.Value);
-                }
-                return outObj;
             }, nameof(GetLanguageMasterDetails), out _, skipTokenCheck: false));
         }
 
@@ -4482,40 +4884,51 @@ namespace Jabalpur_Office.Controllers
         }
 
 
+        //[HttpPost("GetNewspaperMasterDetails")]
+        //[CheckMenuAccess("VIEW")]
+        //public IActionResult GetNewspaperMasterDetails([FromBody] object input)
+        //{
+        //    return Ok(ExecuteWithHandling(() =>
+        //    {
+        //        var (outObj, rawData) = PrepareWrapperAndData<WrapperListData>(input ?? new { });
+
+        //        var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
+        //        var filterKeys = ApiHelper.GetFilteredKeys(data);
+
+        //        var (pSearch, pageIndex, pageSize) = ApiHelper.GetSearchAndPagingObject(data);
+
+        //        // Step 2: Build SQL parameters (advanced dynamic approach)
+        //        var (paramList, pStatus, pMsg, pTotalCount, pWhere) = SqlParamBuilderWithAdvanced.BuildAdvanced(
+        //            data: data,
+        //            keys: filterKeys,
+        //            mpSeatId: pJWT_MP_SEAT_ID,
+        //            includeTotalCount: true,
+        //            includeWhere: true,
+        //            pageIndex: pageIndex,
+        //            pageSize: pageSize
+
+        //        );
+
+        //        DataTable dt = _core.ExecProcDt("ReactNewspaperMasterDetails", paramList.ToArray());
+        //        ApiHelper.SetDataTableListOutput(dt, outObj);
+        //        SetOutput(pStatus, pMsg, outObj);
+        //        // ✅ Apply pagination only if both values are set
+        //        if (pTotalCount != null && pageIndex.HasValue && pageSize.HasValue)
+        //        {
+        //            PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString() ?? "0", pageIndex.Value, pageSize.Value);
+        //        }
+        //        return outObj;
+        //    }, nameof(GetNewspaperMasterDetails), out _, skipTokenCheck: false));
+        //}
+
         [HttpPost("GetNewspaperMasterDetails")]
         [CheckMenuAccess("VIEW")]
         public IActionResult GetNewspaperMasterDetails([FromBody] object input)
         {
             return Ok(ExecuteWithHandling(() =>
             {
-                var (outObj, rawData) = PrepareWrapperAndData<WrapperListData>(input ?? new { });
+                return ExecuteUniversalList(input, "ReactNewspaperMasterDetails");
 
-                var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
-                var filterKeys = ApiHelper.GetFilteredKeys(data);
-
-                var (pSearch, pageIndex, pageSize) = ApiHelper.GetSearchAndPagingObject(data);
-
-                // Step 2: Build SQL parameters (advanced dynamic approach)
-                var (paramList, pStatus, pMsg, pTotalCount, pWhere) = SqlParamBuilderWithAdvanced.BuildAdvanced(
-                    data: data,
-                    keys: filterKeys,
-                    mpSeatId: pJWT_MP_SEAT_ID,
-                    includeTotalCount: true,
-                    includeWhere: true,
-                    pageIndex: pageIndex,
-                    pageSize: pageSize
-
-                );
-
-                DataTable dt = _core.ExecProcDt("ReactNewspaperMasterDetails", paramList.ToArray());
-                ApiHelper.SetDataTableListOutput(dt, outObj);
-                SetOutput(pStatus, pMsg, outObj);
-                // ✅ Apply pagination only if both values are set
-                if (pTotalCount != null && pageIndex.HasValue && pageSize.HasValue)
-                {
-                    PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString(), pageIndex.Value, pageSize.Value);
-                }
-                return outObj;
             }, nameof(GetNewspaperMasterDetails), out _, skipTokenCheck: false));
         }
 
@@ -4558,8 +4971,10 @@ namespace Jabalpur_Office.Controllers
                 );
                 var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
                 var filterKeys = ApiHelper.GetFilteredKeys(data);
-                string pImagePath = string.Empty;
-                string flag = data.ContainsKey("FLAG") ? data["FLAG"]?.ToString() ?? "" : "";
+                string? pImagePath = string.Empty;
+                string? flag = data.ContainsKey("FLAG") ? data["FLAG"]?.ToString() ?? "" : "";
+                string? userId = pJWT_USERID.ToString();
+
                 if (flag == "SAVE")
                 {
                     if (files == null || files.Count == 0)
@@ -4655,7 +5070,16 @@ namespace Jabalpur_Office.Controllers
                                 file.CopyTo(stream);
                             }
 
-                            string updateQry = $"UPDATE NEWS_FEED SET NEWS_ATTACHMENTS = '" + fileName + "', FILE_PATH = '" + relativePath + "',NEWS_FILESIZE='" + fileSizeInKB + "' WHERE MP_SEAT_ID='" + pJWT_MP_SEAT_ID + "' AND NEWS_FEED_ID='" + outObj.RetID + "' ";
+                            string updateQry = $@"
+                                    {ApiHelper.GetSetContextInfoSql(userId)}
+                                UPDATE NEWS_FEED SET 
+                                       NEWS_ATTACHMENTS = {SqlLiteral(fileName)}, 
+                                        FILE_PATH = {SqlLiteral(relativePath)},
+                                        NEWS_FILESIZE ={SqlLiteral(fileSizeInKB.ToString())},
+                                        CUSER ={SqlLiteral(userId)},
+                                        CDATETIME = GETDATE()
+                                WHERE MP_SEAT_ID={SqlLiteral(pJWT_MP_SEAT_ID.ToString())} 
+                                      AND NEWS_FEED_ID={SqlLiteral(outObj.RetID.ToString())}"; 
                             _core.ExecNonQuery(updateQry);
                         }
                     }
@@ -4668,7 +5092,7 @@ namespace Jabalpur_Office.Controllers
                         {
                             System.IO.File.Delete(fullFilePath);
 
-                            string parentFolder = Path.GetDirectoryName(fullFilePath);
+                            string? parentFolder = Path.GetDirectoryName(fullFilePath);
                             if (!string.IsNullOrEmpty(parentFolder) &&
                                 Directory.Exists(parentFolder) &&
                                 !Directory.EnumerateFileSystemEntries(parentFolder).Any())
@@ -4685,42 +5109,53 @@ namespace Jabalpur_Office.Controllers
             }, nameof(CrudNewsfeedDetails), out _, skipTokenCheck: false));
         }
 
+        //[HttpPost("GetNewsFeedDetails")]
+        //[CheckMenuAccess("VIEW")]
+        //public IActionResult GetNewsFeedDetails([FromBody] object input)
+        //{
+        //    return Ok(ExecuteWithHandling(() =>
+        //    {
+        //        var (outObj, rawData) = PrepareWrapperAndData<WrapperListData>(input ?? new { });
+
+        //        var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
+        //        var filterKeys = ApiHelper.GetFilteredKeys(data);
+
+        //        // Extract search, paging
+        //        var (pSearch, pageIndex, pageSize) = ApiHelper.GetSearchAndPagingObject(data);
+
+        //        // Step 2: Build SQL parameters (advanced dynamic approach)
+        //        var (paramList, pStatus, pMsg, pTotalCount, pWhere) = SqlParamBuilderWithAdvanced.BuildAdvanced(
+        //            data: data,
+        //            keys: filterKeys,
+        //            mpSeatId: pJWT_MP_SEAT_ID,
+        //            includeTotalCount: true,
+        //            includeWhere: true,
+        //            pageIndex: pageIndex,
+        //            pageSize: pageSize
+        //        );
+
+        //        DataTable dt = _core.ExecProcDt("ReactNewsFeedDetails", paramList.ToArray());
+        //        ApiHelper.SetDataTableListOutput(dt, outObj);
+        //        SetOutput(pStatus, pMsg, outObj);
+
+        //        // ✅ Apply pagination only if both values are set
+        //        if (pTotalCount != null && pageIndex.HasValue && pageSize.HasValue)
+        //        {
+        //            PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString() ?? "0", pageIndex.Value, pageSize.Value);
+        //        }
+
+        //        return outObj;
+        //    }, nameof(GetNewsFeedDetails), out _, skipTokenCheck: false));
+        //}
+
         [HttpPost("GetNewsFeedDetails")]
         [CheckMenuAccess("VIEW")]
         public IActionResult GetNewsFeedDetails([FromBody] object input)
         {
             return Ok(ExecuteWithHandling(() =>
             {
-                var (outObj, rawData) = PrepareWrapperAndData<WrapperListData>(input ?? new { });
+                return ExecuteUniversalList(input, "ReactNewsFeedDetails");
 
-                var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
-                var filterKeys = ApiHelper.GetFilteredKeys(data);
-
-                // Extract search, paging
-                var (pSearch, pageIndex, pageSize) = ApiHelper.GetSearchAndPagingObject(data);
-
-                // Step 2: Build SQL parameters (advanced dynamic approach)
-                var (paramList, pStatus, pMsg, pTotalCount, pWhere) = SqlParamBuilderWithAdvanced.BuildAdvanced(
-                    data: data,
-                    keys: filterKeys,
-                    mpSeatId: pJWT_MP_SEAT_ID,
-                    includeTotalCount: true,
-                    includeWhere: true,
-                    pageIndex: pageIndex,
-                    pageSize: pageSize
-                );
-
-                DataTable dt = _core.ExecProcDt("ReactNewsFeedDetails", paramList.ToArray());
-                ApiHelper.SetDataTableListOutput(dt, outObj);
-                SetOutput(pStatus, pMsg, outObj);
-
-                // ✅ Apply pagination only if both values are set
-                if (pTotalCount != null && pageIndex.HasValue && pageSize.HasValue)
-                {
-                    PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString(), pageIndex.Value, pageSize.Value);
-                }
-
-                return outObj;
             }, nameof(GetNewsFeedDetails), out _, skipTokenCheck: false));
         }
 
@@ -4783,7 +5218,7 @@ namespace Jabalpur_Office.Controllers
                 // ✅ Apply pagination only if both values are set
                 if (pTotalCount != null && pageIndex.HasValue && pageSize.HasValue)
                 {
-                    PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString(), pageIndex.Value, pageSize.Value);
+                    PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString() ?? "0", pageIndex.Value, pageSize.Value);
                 }
 
                 return outObj;
@@ -4875,46 +5310,56 @@ namespace Jabalpur_Office.Controllers
 
         }
 
+        //[HttpPost("GetAssemblyInchargeDetails")]
+        //[CheckMenuAccess("VIEW")]
+        //public IActionResult GetAssemblyInchargeDetails([FromBody] object input)
+        //{
+        //    return Ok(ExecuteWithHandling(() =>
+        //    {
+        //        var (outObj, rawData) = PrepareWrapperAndData<WrapperListData>(input ?? new { });
+
+        //        var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
+        //        var filterKeys = ApiHelper.GetFilteredKeys(data);
+
+        //        // Extract search, paging
+        //        var (pSearch, pageIndex, pageSize) = ApiHelper.GetSearchAndPagingObject(data);
+
+        //        // Step 2: Build SQL parameters (advanced dynamic approach)
+        //        var (paramList, pStatus, pMsg, pTotalCount, pWhere) = SqlParamBuilderWithAdvanced.BuildAdvanced(
+        //            data: data,
+        //            keys: filterKeys,
+        //            mpSeatId: pJWT_MP_SEAT_ID,
+        //            includeTotalCount: true,
+        //            includeWhere: true,
+        //            pageIndex: pageIndex,
+        //            pageSize: pageSize
+        //        );
+
+        //        DataTable dt = _core.ExecProcDt("ReactAssemblyInchargeDetails", paramList.ToArray());
+        //        ApiHelper.SetDataTableListOutput(dt, outObj);
+        //        SetOutput(pStatus, pMsg, outObj);
+
+        //        // ✅ Apply pagination only if both values are set
+        //        if (pTotalCount != null && pageIndex.HasValue && pageSize.HasValue)
+        //        {
+        //            PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString() ?? "0", pageIndex.Value, pageSize.Value);
+        //        }
+
+        //        return outObj;
+        //    }, nameof(GetAssemblyInchargeDetails), out _, skipTokenCheck: false));
+        //}
+
         [HttpPost("GetAssemblyInchargeDetails")]
         [CheckMenuAccess("VIEW")]
         public IActionResult GetAssemblyInchargeDetails([FromBody] object input)
         {
             return Ok(ExecuteWithHandling(() =>
             {
-                var (outObj, rawData) = PrepareWrapperAndData<WrapperListData>(input ?? new { });
+                return ExecuteUniversalList(input, "ReactAssemblyInchargeDetails");
 
-                var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
-                var filterKeys = ApiHelper.GetFilteredKeys(data);
-
-                // Extract search, paging
-                var (pSearch, pageIndex, pageSize) = ApiHelper.GetSearchAndPagingObject(data);
-
-                // Step 2: Build SQL parameters (advanced dynamic approach)
-                var (paramList, pStatus, pMsg, pTotalCount, pWhere) = SqlParamBuilderWithAdvanced.BuildAdvanced(
-                    data: data,
-                    keys: filterKeys,
-                    mpSeatId: pJWT_MP_SEAT_ID,
-                    includeTotalCount: true,
-                    includeWhere: true,
-                    pageIndex: pageIndex,
-                    pageSize: pageSize
-                );
-
-                DataTable dt = _core.ExecProcDt("ReactAssemblyInchargeDetails", paramList.ToArray());
-                ApiHelper.SetDataTableListOutput(dt, outObj);
-                SetOutput(pStatus, pMsg, outObj);
-
-                // ✅ Apply pagination only if both values are set
-                if (pTotalCount != null && pageIndex.HasValue && pageSize.HasValue)
-                {
-                    PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString(), pageIndex.Value, pageSize.Value);
-                }
-
-                return outObj;
             }, nameof(GetAssemblyInchargeDetails), out _, skipTokenCheck: false));
         }
 
-        
 
         [HttpPost("CrudAssemblyInchargeDetails")]
         [CheckMenuAccess("AUTO")]
@@ -4943,56 +5388,129 @@ namespace Jabalpur_Office.Controllers
 
         }
 
+        //[HttpPost("GetMandalMasterDetails")]
+        //[CheckMenuAccess("VIEW")]
+        //public IActionResult GetMandalMasterDetails([FromBody] object input)
+        //{
+        //    return Ok(ExecuteWithHandling(() =>
+        //    {
+        //        var (outObj, rawData) = PrepareWrapperAndData<WrapperListData>(input ?? new { });
+
+        //        var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
+        //        var filterKeys = ApiHelper.GetFilteredKeys(data);
+
+        //        // Extract search, paging
+        //        var (pSearch, pageIndex, pageSize) = ApiHelper.GetSearchAndPagingObject(data);
+
+        //        // Step 2: Build SQL parameters (advanced dynamic approach)
+        //        var (paramList, pStatus, pMsg, pTotalCount, pWhere) = SqlParamBuilderWithAdvanced.BuildAdvanced(
+        //            data: data,
+        //            keys: filterKeys,
+        //            mpSeatId: pJWT_MP_SEAT_ID,
+        //            includeTotalCount: true,
+        //            includeWhere: true,
+        //            pageIndex: pageIndex,
+        //            pageSize: pageSize
+        //        );
+
+        //        var pGrandTotalBooth = new SqlParameter("@pGrandTotalBooth", SqlDbType.Int)
+        //        {
+        //            Direction = ParameterDirection.Output
+        //        };
+        //        paramList.Add(pGrandTotalBooth);
+
+        //        DataTable dt = _core.ExecProcDt("ReactMandalMasterDetails", paramList.ToArray());
+        //        ApiHelper.SetDataTableListOutput(dt, outObj);
+        //        SetOutput(pStatus, pMsg, outObj);
+
+        //        // Read @pTotalAmount output value safely
+        //        if (pGrandTotalBooth.Value != DBNull.Value)
+        //        {
+        //            outObj.ExtraData["GRAND_TOTAL_BOOTHS"] = Convert.ToInt32(pGrandTotalBooth.Value);
+        //        }
+
+        //        // ✅ Apply pagination only if both values are set
+        //        if (pTotalCount != null && pageIndex.HasValue && pageSize.HasValue)
+        //        {
+        //            PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString() ?? "0", pageIndex.Value, pageSize.Value);
+        //        }
+
+        //        return outObj;
+        //    }, nameof(GetMandalMasterDetails), out _, skipTokenCheck: false));
+        //}
+
         [HttpPost("GetMandalMasterDetails")]
         [CheckMenuAccess("VIEW")]
         public IActionResult GetMandalMasterDetails([FromBody] object input)
         {
             return Ok(ExecuteWithHandling(() =>
             {
-                var (outObj, rawData) = PrepareWrapperAndData<WrapperListData>(input ?? new { });
+                return ExecuteUniversalList(input, "ReactMandalMasterDetails",
+                    new List<OutParamSpec>
+                       {
+                           new OutParamSpec
+                           {
+                               Name = "GrandTotalBooth",
+                               Type = SqlDbType.Int
 
-                var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
-                var filterKeys = ApiHelper.GetFilteredKeys(data);
+                           }
+                        }
+                    );
 
-                // Extract search, paging
-                var (pSearch, pageIndex, pageSize) = ApiHelper.GetSearchAndPagingObject(data);
-
-                // Step 2: Build SQL parameters (advanced dynamic approach)
-                var (paramList, pStatus, pMsg, pTotalCount, pWhere) = SqlParamBuilderWithAdvanced.BuildAdvanced(
-                    data: data,
-                    keys: filterKeys,
-                    mpSeatId: pJWT_MP_SEAT_ID,
-                    includeTotalCount: true,
-                    includeWhere: true,
-                    pageIndex: pageIndex,
-                    pageSize: pageSize
-                );
-
-                var pGrandTotalBooth = new SqlParameter("@pGrandTotalBooth", SqlDbType.Int)
-                {
-                    Direction = ParameterDirection.Output
-                };
-                paramList.Add(pGrandTotalBooth);
-
-                DataTable dt = _core.ExecProcDt("ReactMandalMasterDetails", paramList.ToArray());
-                ApiHelper.SetDataTableListOutput(dt, outObj);
-                SetOutput(pStatus, pMsg, outObj);
-
-                // Read @pTotalAmount output value safely
-                if (pGrandTotalBooth.Value != DBNull.Value)
-                {
-                    outObj.ExtraData["GRAND_TOTAL_BOOTHS"] = Convert.ToInt32(pGrandTotalBooth.Value);
-                }
-
-                // ✅ Apply pagination only if both values are set
-                if (pTotalCount != null && pageIndex.HasValue && pageSize.HasValue)
-                {
-                    PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString(), pageIndex.Value, pageSize.Value);
-                }
-
-                return outObj;
             }, nameof(GetMandalMasterDetails), out _, skipTokenCheck: false));
         }
+
+        //[HttpPost("GetWardMasterDetails")]
+        //[CheckMenuAccess("VIEW")]
+        //public IActionResult GetWardMasterDetails([FromBody] object input)
+        //{
+        //    return Ok(ExecuteWithHandling(() =>
+        //    {
+        //        var (outObj, rawData) = PrepareWrapperAndData<WrapperListData>(input ?? new { });
+
+        //        var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
+        //        var filterKeys = ApiHelper.GetFilteredKeys(data);
+
+        //        // Extract search, paging
+        //        var (pSearch, pageIndex, pageSize) = ApiHelper.GetSearchAndPagingObject(data);
+
+        //        // Step 2: Build SQL parameters (advanced dynamic approach)
+        //        var (paramList, pStatus, pMsg, pTotalCount, pWhere) = SqlParamBuilderWithAdvanced.BuildAdvanced(
+        //            data: data,
+        //            keys: filterKeys,
+        //            mpSeatId: pJWT_MP_SEAT_ID,
+        //            includeTotalCount: true,
+        //            includeWhere: true,
+        //            pageIndex: pageIndex,
+        //            pageSize: pageSize
+        //        );
+
+        //        var pGrandTotalBooth = new SqlParameter("@pGrandTotalBooth", SqlDbType.Int)
+        //        {
+        //            Direction = ParameterDirection.Output
+        //        };
+        //        paramList.Add(pGrandTotalBooth);
+
+        //        DataTable dt = _core.ExecProcDt("ReactWardMasterDetails", paramList.ToArray());
+        //        ApiHelper.SetDataTableListOutput(dt, outObj);
+        //        SetOutput(pStatus, pMsg, outObj);
+
+        //        // Read @pTotalAmount output value safely
+        //        if (pGrandTotalBooth.Value != DBNull.Value)
+        //        {
+        //            outObj.ExtraData["GRAND_TOTAL_BOOTHS"] = Convert.ToInt32(pGrandTotalBooth.Value);
+        //        }
+
+        //        // ✅ Apply pagination only if both values are set
+        //        if (pTotalCount != null && pageIndex.HasValue && pageSize.HasValue)
+        //        {
+        //            PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString() ?? "0", pageIndex.Value, pageSize.Value);
+        //        }
+
+        //        return outObj;
+        //    }, nameof(GetWardMasterDetails), out _, skipTokenCheck: false));
+        //}
+
 
         [HttpPost("GetWardMasterDetails")]
         [CheckMenuAccess("VIEW")]
@@ -5000,50 +5518,71 @@ namespace Jabalpur_Office.Controllers
         {
             return Ok(ExecuteWithHandling(() =>
             {
-                var (outObj, rawData) = PrepareWrapperAndData<WrapperListData>(input ?? new { });
+                return ExecuteUniversalList(input, "ReactWardMasterDetails",
+                    new List<OutParamSpec>
+                       {
+                           new OutParamSpec
+                           {
+                               Name = "GrandTotalBooth",
+                               Type = SqlDbType.Int
 
-                var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
-                var filterKeys = ApiHelper.GetFilteredKeys(data);
+                           }
+                        }
+                    );
 
-                // Extract search, paging
-                var (pSearch, pageIndex, pageSize) = ApiHelper.GetSearchAndPagingObject(data);
-
-                // Step 2: Build SQL parameters (advanced dynamic approach)
-                var (paramList, pStatus, pMsg, pTotalCount, pWhere) = SqlParamBuilderWithAdvanced.BuildAdvanced(
-                    data: data,
-                    keys: filterKeys,
-                    mpSeatId: pJWT_MP_SEAT_ID,
-                    includeTotalCount: true,
-                    includeWhere: true,
-                    pageIndex: pageIndex,
-                    pageSize: pageSize
-                );
-
-                var pGrandTotalBooth = new SqlParameter("@pGrandTotalBooth", SqlDbType.Int)
-                {
-                    Direction = ParameterDirection.Output
-                };
-                paramList.Add(pGrandTotalBooth);
-
-                DataTable dt = _core.ExecProcDt("ReactWardMasterDetails", paramList.ToArray());
-                ApiHelper.SetDataTableListOutput(dt, outObj);
-                SetOutput(pStatus, pMsg, outObj);
-
-                // Read @pTotalAmount output value safely
-                if (pGrandTotalBooth.Value != DBNull.Value)
-                {
-                    outObj.ExtraData["GRAND_TOTAL_BOOTHS"] = Convert.ToInt32(pGrandTotalBooth.Value);
-                }
-
-                // ✅ Apply pagination only if both values are set
-                if (pTotalCount != null && pageIndex.HasValue && pageSize.HasValue)
-                {
-                    PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString(), pageIndex.Value, pageSize.Value);
-                }
-
-                return outObj;
             }, nameof(GetWardMasterDetails), out _, skipTokenCheck: false));
         }
+
+        //[HttpPost("GetShaktikendraMasterDetails")]
+        //[CheckMenuAccess("VIEW")]
+        //public IActionResult GetShaktikendraMasterDetails([FromBody] object input)
+        //{
+        //    return Ok(ExecuteWithHandling(() =>
+        //    {
+        //        var (outObj, rawData) = PrepareWrapperAndData<WrapperListData>(input ?? new { });
+
+        //        var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
+        //        var filterKeys = ApiHelper.GetFilteredKeys(data);
+
+        //        // Extract search, paging
+        //        var (pSearch, pageIndex, pageSize) = ApiHelper.GetSearchAndPagingObject(data);
+
+        //        // Step 2: Build SQL parameters (advanced dynamic approach)
+        //        var (paramList, pStatus, pMsg, pTotalCount, pWhere) = SqlParamBuilderWithAdvanced.BuildAdvanced(
+        //            data: data,
+        //            keys: filterKeys,
+        //            mpSeatId: pJWT_MP_SEAT_ID,
+        //            includeTotalCount: true,
+        //            includeWhere: true,
+        //            pageIndex: pageIndex,
+        //            pageSize: pageSize
+        //        );
+
+        //        var pGrandTotalBooth = new SqlParameter("@pGrandTotalBooth", SqlDbType.Int)
+        //        {
+        //            Direction = ParameterDirection.Output
+        //        };
+        //        paramList.Add(pGrandTotalBooth);
+
+        //        DataTable dt = _core.ExecProcDt("ReactShaktikendraMasterDetails", paramList.ToArray());
+        //        ApiHelper.SetDataTableListOutput(dt, outObj);
+        //        SetOutput(pStatus, pMsg, outObj);
+
+        //        // Read @pTotalAmount output value safely
+        //        if (pGrandTotalBooth.Value != DBNull.Value)
+        //        {
+        //            outObj.ExtraData["GRAND_TOTAL_BOOTHS"] = Convert.ToInt32(pGrandTotalBooth.Value);
+        //        }
+
+        //        // ✅ Apply pagination only if both values are set
+        //        if (pTotalCount != null && pageIndex.HasValue && pageSize.HasValue)
+        //        {
+        //            PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString() ?? "0", pageIndex.Value, pageSize.Value);
+        //        }
+
+        //        return outObj;
+        //    }, nameof(GetShaktikendraMasterDetails), out _, skipTokenCheck: false));
+        //}
 
         [HttpPost("GetShaktikendraMasterDetails")]
         [CheckMenuAccess("VIEW")]
@@ -5051,50 +5590,60 @@ namespace Jabalpur_Office.Controllers
         {
             return Ok(ExecuteWithHandling(() =>
             {
-                var (outObj, rawData) = PrepareWrapperAndData<WrapperListData>(input ?? new { });
+                return ExecuteUniversalList(input, "ReactShaktikendraMasterDetails",
+                    new List<OutParamSpec>
+                       {
+                           new OutParamSpec
+                           {
+                               Name = "GrandTotalBooth",
+                               Type = SqlDbType.Int
 
-                var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
-                var filterKeys = ApiHelper.GetFilteredKeys(data);
+                           }
+                        }
+                    );
 
-                // Extract search, paging
-                var (pSearch, pageIndex, pageSize) = ApiHelper.GetSearchAndPagingObject(data);
-
-                // Step 2: Build SQL parameters (advanced dynamic approach)
-                var (paramList, pStatus, pMsg, pTotalCount, pWhere) = SqlParamBuilderWithAdvanced.BuildAdvanced(
-                    data: data,
-                    keys: filterKeys,
-                    mpSeatId: pJWT_MP_SEAT_ID,
-                    includeTotalCount: true,
-                    includeWhere: true,
-                    pageIndex: pageIndex,
-                    pageSize: pageSize
-                );
-
-                var pGrandTotalBooth = new SqlParameter("@pGrandTotalBooth", SqlDbType.Int)
-                {
-                    Direction = ParameterDirection.Output
-                };
-                paramList.Add(pGrandTotalBooth);
-
-                DataTable dt = _core.ExecProcDt("ReactShaktikendraMasterDetails", paramList.ToArray());
-                ApiHelper.SetDataTableListOutput(dt, outObj);
-                SetOutput(pStatus, pMsg, outObj);
-
-                // Read @pTotalAmount output value safely
-                if (pGrandTotalBooth.Value != DBNull.Value)
-                {
-                    outObj.ExtraData["GRAND_TOTAL_BOOTHS"] = Convert.ToInt32(pGrandTotalBooth.Value);
-                }
-
-                // ✅ Apply pagination only if both values are set
-                if (pTotalCount != null && pageIndex.HasValue && pageSize.HasValue)
-                {
-                    PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString(), pageIndex.Value, pageSize.Value);
-                }
-
-                return outObj;
             }, nameof(GetShaktikendraMasterDetails), out _, skipTokenCheck: false));
         }
+
+        //[HttpPost("GetBoothMasterDetails")]
+        //[CheckMenuAccess("VIEW")]
+        //public IActionResult GetBoothMasterDetails([FromBody] object input)
+        //{
+        //    return Ok(ExecuteWithHandling(() =>
+        //    {
+        //        var (outObj, rawData) = PrepareWrapperAndData<WrapperListData>(input ?? new { });
+
+        //        var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
+        //        var filterKeys = ApiHelper.GetFilteredKeys(data);
+
+        //        // Extract search, paging
+        //        var (pSearch, pageIndex, pageSize) = ApiHelper.GetSearchAndPagingObject(data);
+
+        //        // Step 2: Build SQL parameters (advanced dynamic approach)
+        //        var (paramList, pStatus, pMsg, pTotalCount, pWhere) = SqlParamBuilderWithAdvanced.BuildAdvanced(
+        //            data: data,
+        //            keys: filterKeys,
+        //            mpSeatId: pJWT_MP_SEAT_ID,
+        //            includeTotalCount: true,
+        //            includeWhere: true,
+        //            pageIndex: pageIndex,
+        //            pageSize: pageSize
+        //        );
+
+        //        DataTable dt = _core.ExecProcDt("ReactBoothMasterDetails", paramList.ToArray());
+        //        ApiHelper.SetDataTableListOutput(dt, outObj);
+        //        SetOutput(pStatus, pMsg, outObj);
+
+               
+        //        // ✅ Apply pagination only if both values are set
+        //        if (pTotalCount != null && pageIndex.HasValue && pageSize.HasValue)
+        //        {
+        //            PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString() ?? "0", pageIndex.Value, pageSize.Value);
+        //        }
+
+        //        return outObj;
+        //    }, nameof(GetBoothMasterDetails), out _, skipTokenCheck: false));
+        //}
 
         [HttpPost("GetBoothMasterDetails")]
         [CheckMenuAccess("VIEW")]
@@ -5102,38 +5651,25 @@ namespace Jabalpur_Office.Controllers
         {
             return Ok(ExecuteWithHandling(() =>
             {
-                var (outObj, rawData) = PrepareWrapperAndData<WrapperListData>(input ?? new { });
+                return ExecuteUniversalList(input, "ReactBoothMasterDetails");
 
-                var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
-                var filterKeys = ApiHelper.GetFilteredKeys(data);
 
-                // Extract search, paging
-                var (pSearch, pageIndex, pageSize) = ApiHelper.GetSearchAndPagingObject(data);
-
-                // Step 2: Build SQL parameters (advanced dynamic approach)
-                var (paramList, pStatus, pMsg, pTotalCount, pWhere) = SqlParamBuilderWithAdvanced.BuildAdvanced(
-                    data: data,
-                    keys: filterKeys,
-                    mpSeatId: pJWT_MP_SEAT_ID,
-                    includeTotalCount: true,
-                    includeWhere: true,
-                    pageIndex: pageIndex,
-                    pageSize: pageSize
-                );
-
-                DataTable dt = _core.ExecProcDt("ReactBoothMasterDetails", paramList.ToArray());
-                ApiHelper.SetDataTableListOutput(dt, outObj);
-                SetOutput(pStatus, pMsg, outObj);
-
-               
-                // ✅ Apply pagination only if both values are set
-                if (pTotalCount != null && pageIndex.HasValue && pageSize.HasValue)
-                {
-                    PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString(), pageIndex.Value, pageSize.Value);
-                }
-
-                return outObj;
             }, nameof(GetBoothMasterDetails), out _, skipTokenCheck: false));
+        }
+
+
+        [HttpPost("CrudBoothMasterDetails")]
+        [CheckMenuAccess("AUTO")]
+        public IActionResult CrudBoothMasterDetails([FromBody] object input)
+        {
+            return Ok(ExecuteWithHandling(() =>
+            {
+
+                return ExecuteUniversalCrudWithRetId(input, "ReactCrudBoothMasterDetails");
+
+            }, nameof(CrudBoothMasterDetails), out _, skipTokenCheck: false));
+
+
         }
 
         [HttpPost("GetAllConstituencyWiseMasDetails")]
@@ -5168,56 +5704,68 @@ namespace Jabalpur_Office.Controllers
             }, nameof(GetAllConstituencyWiseMasDetails), out _, skipTokenCheck: false));
         }
 
+        //[HttpPost("GetMpProgrammeDetails")]
+        //[CheckMenuAccess("VIEW")]
+        //public IActionResult GetMpProgrammeDetails([FromBody] object input)
+        //{
+        //    return Ok(ExecuteWithHandling(() =>
+        //    {
+        //        var (outObj, rawData) = PrepareWrapperAndData<WrapperListData>(input ?? new { });
+
+        //        var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
+        //        var filterKeys = ApiHelper.GetFilteredKeys(data);
+
+        //        // Extract search, paging
+        //        var (pSearch, pageIndex, pageSize) = ApiHelper.GetSearchAndPagingObject(data);
+
+        //        // Step 2: Build SQL parameters (advanced dynamic approach)
+        //        var (paramList, pStatus, pMsg, pTotalCount, pWhere) = SqlParamBuilderWithAdvanced.BuildAdvanced(
+        //            data: data,
+        //            keys: filterKeys,
+        //            mpSeatId: pJWT_MP_SEAT_ID,
+        //            includeTotalCount: true,
+        //            includeWhere: true,
+        //            pageIndex: pageIndex,
+        //            pageSize: pageSize
+        //        );
+
+        //        //DataTable dt = _core.ExecProcDt("ReactMpProgrammeDetails", paramList.ToArray());
+        //        //ApiHelper.SetDataTableListOutput(dt, outObj);
+
+        //        DataSet ds = _core.ExecProcDs("ReactMpProgrammeDetails", paramList.ToArray());
+        //        DataTable dt = (ds != null && ds.Tables.Count > 0) ? ds.Tables[0] : new DataTable();
+        //        ApiHelper.SetDataTableListOutput(dt, outObj); //ds.Tables[0]
+
+        //        //SetOutput(pStatus, pMsg, outObj);
+
+        //        SetOutput(pStatus, pMsg, outObj);
+
+        //        // ✅ Apply pagination only if both values are set
+        //        if (pTotalCount != null && pageIndex.HasValue && pageSize.HasValue)
+        //        {
+        //            PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString() ?? "0", pageIndex.Value, pageSize.Value);
+        //        }
+
+        //        // COLUMN LIST (Table 1)
+        //        if (ds.Tables.Count > 1 && ds.Tables[1] != null && ds.Tables[1].Rows.Count > 0)
+        //        {
+        //            outObj.ExtraData["COLUMN_LIST"] =
+        //               ds.Tables[1].Rows[0]["COLUMN_JSON"]?.ToString() ?? "[]";
+        //        }
+
+        //        return outObj;
+        //    }, nameof(GetMpProgrammeDetails), out _, skipTokenCheck: false));
+        //}
+
+
         [HttpPost("GetMpProgrammeDetails")]
         [CheckMenuAccess("VIEW")]
         public IActionResult GetMpProgrammeDetails([FromBody] object input)
         {
             return Ok(ExecuteWithHandling(() =>
             {
-                var (outObj, rawData) = PrepareWrapperAndData<WrapperListData>(input ?? new { });
+                return ExecuteUniversalList(input, "ReactMpProgrammeDetails");
 
-                var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
-                var filterKeys = ApiHelper.GetFilteredKeys(data);
-
-                // Extract search, paging
-                var (pSearch, pageIndex, pageSize) = ApiHelper.GetSearchAndPagingObject(data);
-
-                // Step 2: Build SQL parameters (advanced dynamic approach)
-                var (paramList, pStatus, pMsg, pTotalCount, pWhere) = SqlParamBuilderWithAdvanced.BuildAdvanced(
-                    data: data,
-                    keys: filterKeys,
-                    mpSeatId: pJWT_MP_SEAT_ID,
-                    includeTotalCount: true,
-                    includeWhere: true,
-                    pageIndex: pageIndex,
-                    pageSize: pageSize
-                );
-
-                //DataTable dt = _core.ExecProcDt("ReactMpProgrammeDetails", paramList.ToArray());
-                //ApiHelper.SetDataTableListOutput(dt, outObj);
-
-                DataSet ds = _core.ExecProcDs("ReactMpProgrammeDetails", paramList.ToArray());
-                DataTable dt = (ds != null && ds.Tables.Count > 0) ? ds.Tables[0] : new DataTable();
-                ApiHelper.SetDataTableListOutput(dt, outObj); //ds.Tables[0]
-
-                //SetOutput(pStatus, pMsg, outObj);
-
-                SetOutput(pStatus, pMsg, outObj);
-
-                // ✅ Apply pagination only if both values are set
-                if (pTotalCount != null && pageIndex.HasValue && pageSize.HasValue)
-                {
-                    PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString(), pageIndex.Value, pageSize.Value);
-                }
-
-                // COLUMN LIST (Table 1)
-                if (ds.Tables.Count > 1 && ds.Tables[1] != null && ds.Tables[1].Rows.Count > 0)
-                {
-                    outObj.ExtraData["COLUMN_LIST"] =
-                       ds.Tables[1].Rows[0]["COLUMN_JSON"]?.ToString() ?? "[]";
-                }
-
-                return outObj;
             }, nameof(GetMpProgrammeDetails), out _, skipTokenCheck: false));
         }
 
@@ -5344,6 +5892,7 @@ namespace Jabalpur_Office.Controllers
                         .Select(r => r["FILE_PATH"]?.ToString())
                         .Concat(dtDocs.AsEnumerable().Select(r => r["DOC_PATH"]?.ToString()))
                         .Where(p => !string.IsNullOrWhiteSpace(p))
+                        .Select(P => P!) // Suppress nullability, safe after Where
                         .Distinct()
                         .ToList();
 
@@ -5389,7 +5938,18 @@ namespace Jabalpur_Office.Controllers
                             file.CopyTo(stream);
                         }
 
-                        string updateQry = $"UPDATE MP_PROGRAMME SET PROG_DOCUMENT = '" + fileName + "', FILE_PATH = '" + relativePath + "' WHERE MP_SEAT_ID='" + pJWT_MP_SEAT_ID + "' AND MP_PROG_ID='" + outObj.RetID + "' ";
+                        string userId = pJWT_USERID.ToString();
+
+                        string updateQry = $@"
+                                {ApiHelper.GetSetContextInfoSql(userId)}
+    
+                             UPDATE MP_PROGRAMME SET 
+                                    PROG_DOCUMENT ={SqlLiteral(fileName)},
+                                    FILE_PATH = {SqlLiteral(relativePath)},
+                                    CUSER = {SqlLiteral(userId)},
+                                    CDATETIME = GETDATE()
+                              WHERE MP_SEAT_ID={SqlLiteral(pJWT_MP_SEAT_ID.ToString())} 
+                                     AND MP_PROG_ID={SqlLiteral(outObj.RetID.ToString())} ";
                         _core.ExecNonQuery(updateQry);
                         
                     }
@@ -5404,7 +5964,7 @@ namespace Jabalpur_Office.Controllers
                                 if (System.IO.File.Exists(fullFilePath))
                                 {
                                     System.IO.File.Delete(fullFilePath);
-                                    string parentFolder = Path.GetDirectoryName(fullFilePath);
+                                    string? parentFolder = Path.GetDirectoryName(fullFilePath!);
 
                                     if (!string.IsNullOrEmpty(parentFolder) &&
                                         Directory.Exists(parentFolder) &&
@@ -5507,7 +6067,7 @@ namespace Jabalpur_Office.Controllers
                             // Get current max sequence
                             string pQry = @"SELECT DISTINCT SEQNO FROM DOC_MAS WHERE MP_SEAT_ID = @MP_SEAT_ID AND REFERENCE_ID=@REFERENCE_ID AND MODULE_NM=@MODULE_NM AND ID=@ID";
 
-                            string seqNo = Convert.ToString(
+                            string? seqNo = Convert.ToString(
                                _core.ExecScalarText(
                                     pQry,
                                      new[] {
@@ -5540,8 +6100,16 @@ namespace Jabalpur_Office.Controllers
                             {
                                 file.CopyTo(stream);
                             }
-
-                            string updateQry = $"UPDATE DOC_MAS SET DOC_NAME = '" + fileName + "', DOC_PATH = '" + relativePath + "' WHERE MP_SEAT_ID='" + pJWT_MP_SEAT_ID + "' AND ID='" + outObj.RetID + "' ";
+                            string userId = pJWT_USERID.ToString();
+                            string updateQry = $@"
+                                    {ApiHelper.GetSetContextInfoSql(userId)}
+                               UPDATE DOC_MAS SET 
+                                     DOC_NAME = {SqlLiteral(fileName)},
+                                     DOC_PATH = {SqlLiteral(relativePath)},
+                                     CUSER = {SqlLiteral(userId)},
+                                     CDATETIME = GETDATE()
+                                WHERE MP_SEAT_ID={SqlLiteral(pJWT_MP_SEAT_ID.ToString())} 
+                                      AND ID={SqlLiteral(outObj.RetID.ToString())}";
                             _core.ExecNonQuery(updateQry);
 
 
@@ -5553,7 +6121,7 @@ namespace Jabalpur_Office.Controllers
                 // ----------------------------------------------------------------
                 // 📌 CASE 2: SINGLE UPDATE OR DELETE (DB CALL ONCE)
                 // ----------------------------------------------------------------
-                string pDeleteImagePath = string.Empty;
+                string? pDeleteImagePath = string.Empty;
                 if (flag == "DELETE")
                 {
                     string pDeleteQry = @"SELECT TOP 1 DOC_PATH FROM DOC_MAS  WHERE MP_SEAT_ID = @MP_SEAT_ID AND ID=@ID";
@@ -5591,7 +6159,7 @@ namespace Jabalpur_Office.Controllers
                         // Get OTP_SMS_STATUS from DB
                         string pQry = @"SELECT DISTINCT SEQNO FROM DOC_MAS WHERE MP_SEAT_ID = @MP_SEAT_ID AND REFERENCE_ID=@REFERENCE_ID AND MODULE_NM=@MODULE_NM AND ID=@ID";
 
-                        string seqNo = Convert.ToString(
+                        string? seqNo = Convert.ToString(
                            _core.ExecScalarText(
                                 pQry,
                                  new[] {
@@ -5625,7 +6193,17 @@ namespace Jabalpur_Office.Controllers
                             file.CopyTo(stream);
                         }
 
-                        string updateQry = $"UPDATE DOC_MAS SET DOC_NAME = '" + fileName + "', DOC_PATH = '" + relativePath + "' WHERE MP_SEAT_ID='" + pJWT_MP_SEAT_ID + "' AND ID='" + outObj.RetID + "' ";
+                        //string updateQry = $"UPDATE DOC_MAS SET DOC_NAME = '" + fileName + "', DOC_PATH = '" + relativePath + "' WHERE MP_SEAT_ID='" + pJWT_MP_SEAT_ID + "' AND ID='" + outObj.RetID + "' ";
+                        string userId = pJWT_USERID.ToString();
+                        string updateQry = $@"
+                                    {ApiHelper.GetSetContextInfoSql(userId)}
+                               UPDATE DOC_MAS SET 
+                                     DOC_NAME = {SqlLiteral(fileName)},
+                                     DOC_PATH = {SqlLiteral(relativePath)},
+                                     CUSER = {SqlLiteral(userId)},
+                                     CDATETIME = GETDATE()
+                                WHERE MP_SEAT_ID={SqlLiteral(pJWT_MP_SEAT_ID.ToString())} 
+                                      AND ID={SqlLiteral(outObj.RetID.ToString())}";
                         _core.ExecNonQuery(updateQry);
                     }
                     if (flag == "DELETE")
@@ -5640,7 +6218,7 @@ namespace Jabalpur_Office.Controllers
                             {
                                 System.IO.File.Delete(fullFilePath);
 
-                                string parentFolder = Path.GetDirectoryName(fullFilePath);
+                                string? parentFolder = Path.GetDirectoryName(fullFilePath);
                                 if (!string.IsNullOrEmpty(parentFolder) &&
                                     Directory.Exists(parentFolder) &&
                                     !Directory.EnumerateFileSystemEntries(parentFolder).Any())
@@ -5657,42 +6235,53 @@ namespace Jabalpur_Office.Controllers
             }, nameof(CrudDocumentMasDetails), out _, skipTokenCheck: false));
         }
 
+        //[HttpPost("GetDocumentMasDetails")]
+        //[CheckMenuAccess("VIEW")]
+        //public IActionResult GetDocumentMasDetails([FromBody] object input)
+        //{
+        //    return Ok(ExecuteWithHandling(() =>
+        //    {
+        //        var (outObj, rawData) = PrepareWrapperAndData<WrapperListData>(input ?? new { });
+
+        //        var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
+        //        var filterKeys = ApiHelper.GetFilteredKeys(data);
+
+        //        // Extract search, paging
+        //        var (pSearch, pageIndex, pageSize) = ApiHelper.GetSearchAndPagingObject(data);
+
+        //        // Step 2: Build SQL parameters (advanced dynamic approach)
+        //        var (paramList, pStatus, pMsg, pTotalCount, pWhere) = SqlParamBuilderWithAdvanced.BuildAdvanced(
+        //            data: data,
+        //            keys: filterKeys,
+        //            mpSeatId: pJWT_MP_SEAT_ID,
+        //            includeTotalCount: true,
+        //            includeWhere: true,
+        //            pageIndex: pageIndex,
+        //            pageSize: pageSize
+        //        );
+
+        //        DataTable dt = _core.ExecProcDt("ReactDocumentMasDetails", paramList.ToArray());
+        //        ApiHelper.SetDataTableListOutput(dt, outObj);
+        //        SetOutput(pStatus, pMsg, outObj);
+
+        //        // ✅ Apply pagination only if both values are set
+        //        if (pTotalCount != null && pageIndex.HasValue && pageSize.HasValue)
+        //        {
+        //            PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString() ?? "0", pageIndex.Value, pageSize.Value);
+        //        }
+
+        //        return outObj;
+        //    }, nameof(GetDocumentMasDetails), out _, skipTokenCheck: false));
+        //}
+
         [HttpPost("GetDocumentMasDetails")]
         [CheckMenuAccess("VIEW")]
         public IActionResult GetDocumentMasDetails([FromBody] object input)
         {
             return Ok(ExecuteWithHandling(() =>
             {
-                var (outObj, rawData) = PrepareWrapperAndData<WrapperListData>(input ?? new { });
+                return ExecuteUniversalList(input, "ReactDocumentMasDetails");
 
-                var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
-                var filterKeys = ApiHelper.GetFilteredKeys(data);
-
-                // Extract search, paging
-                var (pSearch, pageIndex, pageSize) = ApiHelper.GetSearchAndPagingObject(data);
-
-                // Step 2: Build SQL parameters (advanced dynamic approach)
-                var (paramList, pStatus, pMsg, pTotalCount, pWhere) = SqlParamBuilderWithAdvanced.BuildAdvanced(
-                    data: data,
-                    keys: filterKeys,
-                    mpSeatId: pJWT_MP_SEAT_ID,
-                    includeTotalCount: true,
-                    includeWhere: true,
-                    pageIndex: pageIndex,
-                    pageSize: pageSize
-                );
-
-                DataTable dt = _core.ExecProcDt("ReactDocumentMasDetails", paramList.ToArray());
-                ApiHelper.SetDataTableListOutput(dt, outObj);
-                SetOutput(pStatus, pMsg, outObj);
-
-                // ✅ Apply pagination only if both values are set
-                if (pTotalCount != null && pageIndex.HasValue && pageSize.HasValue)
-                {
-                    PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString(), pageIndex.Value, pageSize.Value);
-                }
-
-                return outObj;
             }, nameof(GetDocumentMasDetails), out _, skipTokenCheck: false));
         }
 
@@ -5793,42 +6382,53 @@ namespace Jabalpur_Office.Controllers
 
         }
 
+        //[HttpPost("GetEventLetterFormatDetails")]
+        //[CheckMenuAccess("VIEW")]
+        //public IActionResult GetEventLetterFormatDetails([FromBody] object input)
+        //{
+        //    return Ok(ExecuteWithHandling(() =>
+        //    {
+        //        var (outObj, rawData) = PrepareWrapperAndData<WrapperListData>(input ?? new { });
+
+        //        var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
+        //        var filterKeys = ApiHelper.GetFilteredKeys(data);
+
+        //        // Extract search, paging
+        //        var (pSearch, pageIndex, pageSize) = ApiHelper.GetSearchAndPagingObject(data);
+
+        //        // Step 2: Build SQL parameters (advanced dynamic approach)
+        //        var (paramList, pStatus, pMsg, pTotalCount, pWhere) = SqlParamBuilderWithAdvanced.BuildAdvanced(
+        //            data: data,
+        //            keys: filterKeys,
+        //            mpSeatId: pJWT_MP_SEAT_ID,
+        //            includeTotalCount: true,
+        //            includeWhere: true,
+        //            pageIndex: pageIndex,
+        //            pageSize: pageSize
+        //        );
+
+        //        DataTable dt = _core.ExecProcDt("ReactEventLetterFormatDetails", paramList.ToArray());
+        //        ApiHelper.SetDataTableListOutput(dt, outObj);
+        //        SetOutput(pStatus, pMsg, outObj);
+
+        //        // ✅ Apply pagination only if both values are set
+        //        if (pTotalCount != null && pageIndex.HasValue && pageSize.HasValue)
+        //        {
+        //            PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString() ?? "0", pageIndex.Value, pageSize.Value);
+        //        }
+
+        //        return outObj;
+        //    }, nameof(GetEventLetterFormatDetails), out _, skipTokenCheck: false));
+        //}
+
         [HttpPost("GetEventLetterFormatDetails")]
         [CheckMenuAccess("VIEW")]
         public IActionResult GetEventLetterFormatDetails([FromBody] object input)
         {
             return Ok(ExecuteWithHandling(() =>
             {
-                var (outObj, rawData) = PrepareWrapperAndData<WrapperListData>(input ?? new { });
+                return ExecuteUniversalList(input, "ReactEventLetterFormatDetails");
 
-                var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
-                var filterKeys = ApiHelper.GetFilteredKeys(data);
-
-                // Extract search, paging
-                var (pSearch, pageIndex, pageSize) = ApiHelper.GetSearchAndPagingObject(data);
-
-                // Step 2: Build SQL parameters (advanced dynamic approach)
-                var (paramList, pStatus, pMsg, pTotalCount, pWhere) = SqlParamBuilderWithAdvanced.BuildAdvanced(
-                    data: data,
-                    keys: filterKeys,
-                    mpSeatId: pJWT_MP_SEAT_ID,
-                    includeTotalCount: true,
-                    includeWhere: true,
-                    pageIndex: pageIndex,
-                    pageSize: pageSize
-                );
-
-                DataTable dt = _core.ExecProcDt("ReactEventLetterFormatDetails", paramList.ToArray());
-                ApiHelper.SetDataTableListOutput(dt, outObj);
-                SetOutput(pStatus, pMsg, outObj);
-
-                // ✅ Apply pagination only if both values are set
-                if (pTotalCount != null && pageIndex.HasValue && pageSize.HasValue)
-                {
-                    PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString(), pageIndex.Value, pageSize.Value);
-                }
-
-                return outObj;
             }, nameof(GetEventLetterFormatDetails), out _, skipTokenCheck: false));
         }
 
@@ -6159,27 +6759,35 @@ namespace Jabalpur_Office.Controllers
                         System.IO.File.Move(tempPath, fullPath);
                         newFileInstalled = true;
 
+                       
+                        string userId = pJWT_USERID.ToString();
                         // NOTE: This uses your existing string-only API.
                         // Prefer parameterized SQL through your data-access layer.
-                        string updateContactSql =
-                            "UPDATE CONTACT_BOOK SET " +
-                            $"FILE_NAME={SqlLiteral(fileName)}, " +
-                            $"FILE_PATH={SqlLiteral(relativePath)}, " +
-                            $"CUSER={SqlLiteral(pJWT_USERID.ToString())}, " +
-                            "CDATETIME=GETDATE() " +
-                            $"WHERE MP_SEAT_ID={SqlLiteral(pJWT_MP_SEAT_ID.ToString())} " +
-                            $"AND CONT_VTR_NO={SqlLiteral(outObj.RetID.ToString())}";
+                        string updateContactSql = $@"
+                             {ApiHelper.GetSetContextInfoSql(userId)}
+
+                            UPDATE CONTACT_BOOK SET 
+                              FILE_NAME={SqlLiteral(fileName)}, 
+                              FILE_PATH={SqlLiteral(relativePath)}, 
+                              CUSER={SqlLiteral(userId)}, 
+                              CDATETIME=GETDATE() 
+                            WHERE MP_SEAT_ID={SqlLiteral(pJWT_MP_SEAT_ID.ToString())}
+                            AND CONT_VTR_NO={SqlLiteral(outObj.RetID.ToString())}";
+
+                        
                         _core.ExecNonQuery(updateContactSql);
 
                         if (tableType == "VOTERLIST" &&
                             !string.IsNullOrWhiteSpace(voterNo))
                         {
-                            string updateVoterSql =
-                                "UPDATE VOTERLIST SET " +
-                                $"VTR_FILE_NAME={SqlLiteral(fileName)}, " +
-                                $"VTR_FILE_PATH={SqlLiteral(relativePath)} " +
-                                $"WHERE MP_SEAT_ID={SqlLiteral(pJWT_MP_SEAT_ID.ToString())} " +
-                                $"AND VOTERNO={SqlLiteral(voterNo)}";
+                            string updateVoterSql = $@"
+                                {ApiHelper.GetSetContextInfoSql(userId)}
+
+                                UPDATE VOTERLIST SET
+                                   VTR_FILE_NAME={SqlLiteral(fileName)}, 
+                                   VTR_FILE_PATH={SqlLiteral(relativePath)}
+                                WHERE MP_SEAT_ID={SqlLiteral(pJWT_MP_SEAT_ID.ToString())} 
+                                AND VOTERNO={SqlLiteral(voterNo)}";
 
                             _core.ExecNonQuery(updateVoterSql);
                         }
@@ -6254,42 +6862,53 @@ namespace Jabalpur_Office.Controllers
 
         }
 
+        //[HttpPost("GetContactBookDetails")]
+        //[CheckMenuAccess("VIEW")]
+        //public IActionResult GetContactBookDetails([FromBody] object input)
+        //{
+        //    return Ok(ExecuteWithHandling(() =>
+        //    {
+        //        var (outObj, rawData) = PrepareWrapperAndData<WrapperListData>(input ?? new { });
+
+        //        var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
+        //        var filterKeys = ApiHelper.GetFilteredKeys(data);
+
+        //        // Extract search, paging
+        //        var (pSearch, pageIndex, pageSize) = ApiHelper.GetSearchAndPagingObject(data);
+
+        //        // Step 2: Build SQL parameters (advanced dynamic approach)
+        //        var (paramList, pStatus, pMsg, pTotalCount, pWhere) = SqlParamBuilderWithAdvanced.BuildAdvanced(
+        //            data: data,
+        //            keys: filterKeys,
+        //            mpSeatId: pJWT_MP_SEAT_ID,
+        //            includeTotalCount: true,
+        //            includeWhere: true,
+        //            pageIndex: pageIndex,
+        //            pageSize: pageSize
+        //        );
+
+        //        DataTable dt = _core.ExecProcDt("ReactContactBookDetails", paramList.ToArray());
+        //        ApiHelper.SetDataTableListOutput(dt, outObj);
+        //        SetOutput(pStatus, pMsg, outObj);
+
+        //        // ✅ Apply pagination only if both values are set
+        //        if (pTotalCount != null && pageIndex.HasValue && pageSize.HasValue)
+        //        {
+        //            PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString(), pageIndex.Value, pageSize.Value);
+        //        }
+
+        //        return outObj;
+        //    }, nameof(GetContactBookDetails), out _, skipTokenCheck: false));
+        //}
+
         [HttpPost("GetContactBookDetails")]
         [CheckMenuAccess("VIEW")]
         public IActionResult GetContactBookDetails([FromBody] object input)
         {
             return Ok(ExecuteWithHandling(() =>
             {
-                var (outObj, rawData) = PrepareWrapperAndData<WrapperListData>(input ?? new { });
+                return ExecuteUniversalList(input, "ReactContactBookDetails");
 
-                var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
-                var filterKeys = ApiHelper.GetFilteredKeys(data);
-
-                // Extract search, paging
-                var (pSearch, pageIndex, pageSize) = ApiHelper.GetSearchAndPagingObject(data);
-
-                // Step 2: Build SQL parameters (advanced dynamic approach)
-                var (paramList, pStatus, pMsg, pTotalCount, pWhere) = SqlParamBuilderWithAdvanced.BuildAdvanced(
-                    data: data,
-                    keys: filterKeys,
-                    mpSeatId: pJWT_MP_SEAT_ID,
-                    includeTotalCount: true,
-                    includeWhere: true,
-                    pageIndex: pageIndex,
-                    pageSize: pageSize
-                );
-
-                DataTable dt = _core.ExecProcDt("ReactContactBookDetails", paramList.ToArray());
-                ApiHelper.SetDataTableListOutput(dt, outObj);
-                SetOutput(pStatus, pMsg, outObj);
-
-                // ✅ Apply pagination only if both values are set
-                if (pTotalCount != null && pageIndex.HasValue && pageSize.HasValue)
-                {
-                    PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString(), pageIndex.Value, pageSize.Value);
-                }
-
-                return outObj;
             }, nameof(GetContactBookDetails), out _, skipTokenCheck: false));
         }
 
@@ -6327,12 +6946,64 @@ namespace Jabalpur_Office.Controllers
                 // ✅ Apply pagination only if both values are set
                 if (pTotalCount != null && pageIndex.HasValue && pageSize.HasValue)
                 {
-                    PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString(), pageIndex.Value, pageSize.Value);
+                    PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString() ?? "0", pageIndex.Value, pageSize.Value);
                 }
 
                 return outObj;
             }, nameof(GetLetterTemplateDetails), out _, skipTokenCheck: false));
         }
+
+        //[HttpPost("GetVisitorOutwardDocumentDetails")]
+        //[CheckMenuAccess("VIEW")]
+        //public IActionResult GetVisitorOutwardDocumentDetails([FromBody] object input)
+        //{
+        //    return Ok(ExecuteWithHandling(() =>
+        //    {
+        //        var (outObj, rawData) = PrepareWrapperAndData<WrapperListData>(input ?? new { });
+
+        //        var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
+        //        var filterKeys = ApiHelper.GetFilteredKeys(data);
+
+        //        // Extract search, paging
+        //        var (pSearch, pageIndex, pageSize) = ApiHelper.GetSearchAndPagingObject(data);
+
+        //        // Step 2: Build SQL parameters (advanced dynamic approach)
+        //        var (paramList, pStatus, pMsg, pTotalCount, pWhere) = SqlParamBuilderWithAdvanced.BuildAdvanced(
+        //            data: data,
+        //            keys: filterKeys,
+        //            mpSeatId: pJWT_MP_SEAT_ID,
+        //            includeTotalCount: true,
+        //            includeWhere: true,
+        //            pageIndex: pageIndex,
+        //            pageSize: pageSize
+        //        );
+
+        //        var OUTWARD_IS_DISABLE = new SqlParameter("@pOUTWARD_IS_DISABLE", SqlDbType.Bit)
+        //        {
+        //            Direction = ParameterDirection.Output
+        //        };
+        //        paramList.Add(OUTWARD_IS_DISABLE);
+
+        //        DataTable dt = _core.ExecProcDt("ReactVisitorOutwardDocumentDetails", paramList.ToArray());
+        //        ApiHelper.SetDataTableListOutput(dt, outObj);
+        //        SetOutput(pStatus, pMsg, outObj);
+
+
+        //        // Read @pTotalAmount output value safely
+        //        if (OUTWARD_IS_DISABLE.Value != DBNull.Value)
+        //        {
+        //            outObj.ExtraData["OUTWARD_IS_DISABLE"] = Convert.ToBoolean(OUTWARD_IS_DISABLE.Value);
+        //        }
+
+        //        // ✅ Apply pagination only if both values are set
+        //        if (pTotalCount != null && pageIndex.HasValue && pageSize.HasValue)
+        //        {
+        //            PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString() ?? "0", pageIndex.Value, pageSize.Value);
+        //        }
+
+        //        return outObj;
+        //    }, nameof(GetVisitorOutwardDocumentDetails), out _, skipTokenCheck: false));
+        //}
 
         [HttpPost("GetVisitorOutwardDocumentDetails")]
         [CheckMenuAccess("VIEW")]
@@ -6340,49 +7011,15 @@ namespace Jabalpur_Office.Controllers
         {
             return Ok(ExecuteWithHandling(() =>
             {
-                var (outObj, rawData) = PrepareWrapperAndData<WrapperListData>(input ?? new { });
+                return ExecuteUniversalList(input, "ReactVisitorOutwardDocumentDetails", new List<OutParamSpec>
+                     {
+                         new OutParamSpec
+                         {
+                             Name = "OUTWARD_IS_DISABLE",
+                             Type = SqlDbType.Bit
+                         }
+                      });
 
-                var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
-                var filterKeys = ApiHelper.GetFilteredKeys(data);
-
-                // Extract search, paging
-                var (pSearch, pageIndex, pageSize) = ApiHelper.GetSearchAndPagingObject(data);
-
-                // Step 2: Build SQL parameters (advanced dynamic approach)
-                var (paramList, pStatus, pMsg, pTotalCount, pWhere) = SqlParamBuilderWithAdvanced.BuildAdvanced(
-                    data: data,
-                    keys: filterKeys,
-                    mpSeatId: pJWT_MP_SEAT_ID,
-                    includeTotalCount: true,
-                    includeWhere: true,
-                    pageIndex: pageIndex,
-                    pageSize: pageSize
-                );
-
-                var OUTWARD_IS_DISABLE = new SqlParameter("@pOUTWARD_IS_DISABLE", SqlDbType.Bit)
-                {
-                    Direction = ParameterDirection.Output
-                };
-                paramList.Add(OUTWARD_IS_DISABLE);
-
-                DataTable dt = _core.ExecProcDt("ReactVisitorOutwardDocumentDetails", paramList.ToArray());
-                ApiHelper.SetDataTableListOutput(dt, outObj);
-                SetOutput(pStatus, pMsg, outObj);
-
-
-                // Read @pTotalAmount output value safely
-                if (OUTWARD_IS_DISABLE.Value != DBNull.Value)
-                {
-                    outObj.ExtraData["OUTWARD_IS_DISABLE"] = Convert.ToBoolean(OUTWARD_IS_DISABLE.Value);
-                }
-
-                // ✅ Apply pagination only if both values are set
-                if (pTotalCount != null && pageIndex.HasValue && pageSize.HasValue)
-                {
-                    PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString(), pageIndex.Value, pageSize.Value);
-                }
-
-                return outObj;
             }, nameof(GetVisitorOutwardDocumentDetails), out _, skipTokenCheck: false));
         }
 
@@ -6398,7 +7035,7 @@ namespace Jabalpur_Office.Controllers
                  );
                 var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
                 var filterKeys = ApiHelper.GetFilteredKeys(data);
-                string pImagePath = string.Empty;
+                string? pImagePath = string.Empty;
                 string flag = data.ContainsKey("FLAG") ? data["FLAG"]?.ToString() ?? "" : "";
                 string pNOTE_SHEET = data.ContainsKey("NOTE_SHEET") ? data["NOTE_SHEET"]?.ToString() ?? "" : "";
 
@@ -6527,7 +7164,19 @@ namespace Jabalpur_Office.Controllers
                             //await file.CopyToAsync(stream); // file is IFormFile
                             file.CopyTo(stream); // sync version
                         }
-                        string vQryUpdateStatus = $"UPDATE VISITOR_OUTWARD_DETAILS SET VIS_OUTWARD_DOC='" + FileName + "' ,VIS_OUTWARD_DOC_PATH='" + relativePath + "' WHERE MP_SEAT_ID='" + pJWT_MP_SEAT_ID + "' AND VIS_OUT_MAS_ID='" + outObj.RetID + "' ";
+
+                        string? userId = pJWT_USERID.ToString();
+                        string vQryUpdateStatus = $@"
+                                {ApiHelper.GetSetContextInfoSql(userId)};
+
+                            UPDATE VISITOR_OUTWARD_DETAILS 
+                                  SET VIS_OUTWARD_DOC={SqlLiteral(FileName)},
+                                      VIS_OUTWARD_DOC_PATH={SqlLiteral(relativePath)},
+                                      OUTWARD_CUSER={SqlLiteral(userId)},
+                                      OUTWARD_CDATETIME=GETDATE()
+                            WHERE MP_SEAT_ID={SqlLiteral(pJWT_MP_SEAT_ID.ToString())}  
+                                 AND VIS_OUT_MAS_ID={SqlLiteral(outObj.RetID.ToString())}";
+
                         _core.ExecNonQuery(vQryUpdateStatus);
                     }
                     if (flag == "DELETE" || flag == "DELETE_IMAGE")
@@ -6560,55 +7209,73 @@ namespace Jabalpur_Office.Controllers
             }, nameof(CrudVisitorOutwardDocumentDetails), out _, skipTokenCheck: false));
         }
 
+        //[HttpPost("GetVisitorWorkStatusDetails")]
+        //[CheckMenuAccess("VIEW")]
+        //public IActionResult GetVisitorWorkStatusDetails([FromBody] object input)
+        //{
+        //    return Ok(ExecuteWithHandling(() =>
+        //    {
+        //        var (outObj, rawData) = PrepareWrapperAndData<WrapperListData>(input ?? new { });
+
+        //        var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
+        //        var filterKeys = ApiHelper.GetFilteredKeys(data);
+
+        //        // Extract search, paging
+        //        var (pSearch, pageIndex, pageSize) = ApiHelper.GetSearchAndPagingObject(data);
+
+        //        // Step 2: Build SQL parameters (advanced dynamic approach)
+        //        var (paramList, pStatus, pMsg, pTotalCount, pWhere) = SqlParamBuilderWithAdvanced.BuildAdvanced(
+        //            data: data,
+        //            keys: filterKeys,
+        //            mpSeatId: pJWT_MP_SEAT_ID,
+        //            includeTotalCount: true,
+        //            includeWhere: true,
+        //            pageIndex: pageIndex,
+        //            pageSize: pageSize
+        //        );
+
+        //        var WORK_IS_DISABLE = new SqlParameter("@pWORK_IS_DISABLE", SqlDbType.Bit)
+        //        {
+        //            Direction = ParameterDirection.Output
+        //        };
+        //        paramList.Add(WORK_IS_DISABLE);
+
+        //        DataTable dt = _core.ExecProcDt("ReactVisitorWorkStatusDetails", paramList.ToArray());
+        //        ApiHelper.SetDataTableListOutput(dt, outObj);
+        //        SetOutput(pStatus, pMsg, outObj);
+
+
+        //        // Read @pTotalAmount output value safely
+        //        if (WORK_IS_DISABLE.Value != DBNull.Value)
+        //        {
+        //            outObj.ExtraData["WORK_IS_DISABLE"] = Convert.ToBoolean(WORK_IS_DISABLE.Value);
+        //        }
+
+        //        // ✅ Apply pagination only if both values are set
+        //        if (pTotalCount != null && pageIndex.HasValue && pageSize.HasValue)
+        //        {
+        //            PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString(), pageIndex.Value, pageSize.Value);
+        //        }
+
+        //        return outObj;
+        //    }, nameof(GetVisitorWorkStatusDetails), out _, skipTokenCheck: false));
+        //}
+
         [HttpPost("GetVisitorWorkStatusDetails")]
         [CheckMenuAccess("VIEW")]
         public IActionResult GetVisitorWorkStatusDetails([FromBody] object input)
         {
             return Ok(ExecuteWithHandling(() =>
             {
-                var (outObj, rawData) = PrepareWrapperAndData<WrapperListData>(input ?? new { });
+                return ExecuteUniversalList(input, "ReactVisitorWorkStatusDetails", new List<OutParamSpec>
+                     {
+                         new OutParamSpec
+                         {
+                             Name = "WORK_IS_DISABLE",
+                             Type = SqlDbType.Bit
+                         }
+                      });
 
-                var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
-                var filterKeys = ApiHelper.GetFilteredKeys(data);
-
-                // Extract search, paging
-                var (pSearch, pageIndex, pageSize) = ApiHelper.GetSearchAndPagingObject(data);
-
-                // Step 2: Build SQL parameters (advanced dynamic approach)
-                var (paramList, pStatus, pMsg, pTotalCount, pWhere) = SqlParamBuilderWithAdvanced.BuildAdvanced(
-                    data: data,
-                    keys: filterKeys,
-                    mpSeatId: pJWT_MP_SEAT_ID,
-                    includeTotalCount: true,
-                    includeWhere: true,
-                    pageIndex: pageIndex,
-                    pageSize: pageSize
-                );
-
-                var WORK_IS_DISABLE = new SqlParameter("@pWORK_IS_DISABLE", SqlDbType.Bit)
-                {
-                    Direction = ParameterDirection.Output
-                };
-                paramList.Add(WORK_IS_DISABLE);
-
-                DataTable dt = _core.ExecProcDt("ReactVisitorWorkStatusDetails", paramList.ToArray());
-                ApiHelper.SetDataTableListOutput(dt, outObj);
-                SetOutput(pStatus, pMsg, outObj);
-
-
-                // Read @pTotalAmount output value safely
-                if (WORK_IS_DISABLE.Value != DBNull.Value)
-                {
-                    outObj.ExtraData["WORK_IS_DISABLE"] = Convert.ToBoolean(WORK_IS_DISABLE.Value);
-                }
-
-                // ✅ Apply pagination only if both values are set
-                if (pTotalCount != null && pageIndex.HasValue && pageSize.HasValue)
-                {
-                    PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString(), pageIndex.Value, pageSize.Value);
-                }
-
-                return outObj;
             }, nameof(GetVisitorWorkStatusDetails), out _, skipTokenCheck: false));
         }
 
@@ -6642,43 +7309,56 @@ namespace Jabalpur_Office.Controllers
             }, nameof(CrudVisitorWorkStatusDetails), out _, skipTokenCheck: false));
         }
 
+        //[HttpPost("GetDistrictMasDetails")]
+        //[CheckMenuAccess("VIEW")]
+        //public IActionResult GetDistrictMasDetails([FromBody] object input)
+        //{
+        //    return Ok(ExecuteWithHandling(() =>
+        //    {
+        //        var (outObj, rawData) = PrepareWrapperAndData<WrapperListData>(input ?? new { });
+
+        //        var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
+        //        var filterKeys = ApiHelper.GetFilteredKeys(data);
+
+        //        // Extract search, paging
+        //        var (pSearch, pageIndex, pageSize) = ApiHelper.GetSearchAndPagingObject(data);
+
+        //        // Step 2: Build SQL parameters (advanced dynamic approach)
+        //        var (paramList, pStatus, pMsg, pTotalCount, pWhere) = SqlParamBuilderWithAdvanced.BuildAdvanced(
+        //            data: data,
+        //            keys: filterKeys,
+        //            mpSeatId: pJWT_MP_SEAT_ID,
+        //            includeTotalCount: true,
+        //            includeWhere: true,
+        //            pageIndex: pageIndex,
+        //            pageSize: pageSize
+        //        );
+
+
+        //        DataTable dt = _core.ExecProcDt("ReactDistrictMasDetails", paramList.ToArray());
+        //        ApiHelper.SetDataTableListOutput(dt, outObj);
+        //        SetOutput(pStatus, pMsg, outObj);
+
+        //        // ✅ Apply pagination only if both values are set
+        //        if (pTotalCount != null && pageIndex.HasValue && pageSize.HasValue)
+        //        {
+        //            PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString() ?? "0", pageIndex.Value, pageSize.Value);
+        //        }
+
+        //        return outObj;
+        //    }, nameof(GetDistrictMasDetails), out _, skipTokenCheck: false));
+        //}
+
+
         [HttpPost("GetDistrictMasDetails")]
         [CheckMenuAccess("VIEW")]
         public IActionResult GetDistrictMasDetails([FromBody] object input)
         {
-            return Ok(ExecuteWithHandling(() =>
-            {
-                var (outObj, rawData) = PrepareWrapperAndData<WrapperListData>(input ?? new { });
+            return Ok(ExecuteWithHandling(() => { 
 
-                var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
-                var filterKeys = ApiHelper.GetFilteredKeys(data);
-
-                // Extract search, paging
-                var (pSearch, pageIndex, pageSize) = ApiHelper.GetSearchAndPagingObject(data);
-
-                // Step 2: Build SQL parameters (advanced dynamic approach)
-                var (paramList, pStatus, pMsg, pTotalCount, pWhere) = SqlParamBuilderWithAdvanced.BuildAdvanced(
-                    data: data,
-                    keys: filterKeys,
-                    mpSeatId: pJWT_MP_SEAT_ID,
-                    includeTotalCount: true,
-                    includeWhere: true,
-                    pageIndex: pageIndex,
-                    pageSize: pageSize
-                );
+                return ExecuteUniversalList(input, "ReactDistrictMasDetails");
 
 
-                DataTable dt = _core.ExecProcDt("ReactDistrictMasDetails", paramList.ToArray());
-                ApiHelper.SetDataTableListOutput(dt, outObj);
-                SetOutput(pStatus, pMsg, outObj);
-
-                // ✅ Apply pagination only if both values are set
-                if (pTotalCount != null && pageIndex.HasValue && pageSize.HasValue)
-                {
-                    PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString(), pageIndex.Value, pageSize.Value);
-                }
-
-                return outObj;
             }, nameof(GetDistrictMasDetails), out _, skipTokenCheck: false));
         }
 
@@ -6746,7 +7426,7 @@ namespace Jabalpur_Office.Controllers
                 // ✅ Apply pagination only if both values are set
                 if (pTotalCount != null && pageIndex.HasValue && pageSize.HasValue)
                 {
-                    PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString(), pageIndex.Value, pageSize.Value);
+                    PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString() ?? "0", pageIndex.Value, pageSize.Value);
                 }
 
                 return outObj;
@@ -7163,8 +7843,8 @@ namespace Jabalpur_Office.Controllers
                  );
                 var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
                 var filterKeys = ApiHelper.GetFilteredKeys(data);
-                string pImagePath = string.Empty;
-                string pWebCamImagePath = string.Empty; //28092026
+                string? pImagePath = string.Empty;
+                string? pWebCamImagePath = string.Empty; //28092026
                 string flag = data.ContainsKey("FLAG") ? data["FLAG"]?.ToString() ?? "" : "";
 
                 if (flag == "SAVE" && files?.Any() == true)
@@ -7280,7 +7960,25 @@ namespace Jabalpur_Office.Controllers
                             //await file.CopyToAsync(stream); // file is IFormFile
                             file.CopyTo(stream); // sync version
                         }
-                        string vQryUpdateStatus = $"UPDATE VISITOR_MASTER SET VIS_FILE='" + FileName + "' ,FILE_PATH='" + relativePath + "' WHERE MP_SEAT_ID='" + pJWT_MP_SEAT_ID + "' AND VISITOR_MAS_ID='" + outObj.RetID + "' ";
+
+                        string userId = pJWT_USERID.ToString();
+
+                        string vQryUpdateStatus = $@"
+                                DECLARE @uid VARBINARY(128);
+                                
+                                SET @uid = CONVERT(VARBINARY(128), {SqlLiteral(userId)});
+                                
+                                -- Set user ID for the current SQL connection
+                                 SET CONTEXT_INFO @uid;
+
+                            UPDATE VISITOR_MASTER SET " +
+                             $"VIS_FILE={SqlLiteral(FileName)}, " +
+                             $"FILE_PATH={SqlLiteral(relativePath)}, " +
+                             $"CUSER={SqlLiteral(userId)}, " +
+                             "CDATETIME=GETDATE() " +
+                             $"WHERE MP_SEAT_ID={SqlLiteral(pJWT_MP_SEAT_ID.ToString())} " +
+                             $" AND VISITOR_MAS_ID={SqlLiteral(outObj.RetID.ToString())}";
+                             
                         _core.ExecNonQuery(vQryUpdateStatus);
                     }
                     //28092026 start WEBCAM IMAGE SAVE
@@ -7362,49 +8060,64 @@ namespace Jabalpur_Office.Controllers
             }, nameof(CrudVisitorMasterDetails), out _, skipTokenCheck: false));
         }
 
+        //[HttpPost("GetVisitorMasterDetails")]
+        //[CheckMenuAccess("VIEW")]
+        //public IActionResult GetVisitorMasterDetails([FromBody] object input)
+        //{
+        //    return Ok(ExecuteWithHandling(() =>
+        //    {
+        //        var (outObj, rawData) = PrepareWrapperAndData<WrapperListData>(input ?? new { });
+
+        //        var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
+        //        var filterKeys = ApiHelper.GetFilteredKeys(data);
+
+        //        // Extract search, paging
+        //        var (pSearch, pageIndex, pageSize) = ApiHelper.GetSearchAndPagingObject(data);
+
+        //        // Step 2: Build SQL parameters (advanced dynamic approach)
+        //        var (paramList, pStatus, pMsg, pTotalCount, pWhere) = SqlParamBuilderWithAdvanced.BuildAdvanced(
+        //            data: data,
+        //            keys: filterKeys,
+        //            mpSeatId: pJWT_MP_SEAT_ID,
+        //            includeTotalCount: true,
+        //            includeWhere: true,
+        //            pageIndex: pageIndex,
+        //            pageSize: pageSize
+        //        );
+
+
+        //        DataTable dt = _core.ExecProcDt("ReactVisitorMasterDetails", paramList.ToArray());
+        //        ApiHelper.SetDataTableListOutput(dt, outObj);
+        //        SetOutput(pStatus, pMsg, outObj);
+
+
+        //        // ✅ Apply pagination only if both values are set
+        //        if (pTotalCount != null && pageIndex.HasValue && pageSize.HasValue)
+        //        {
+        //            PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString() ?? "0", pageIndex.Value, pageSize.Value);
+        //        }
+
+                
+
+        //        return outObj;
+        //    }, nameof(GetVisitorMasterDetails), out _, skipTokenCheck: false));
+        //}
+
+
         [HttpPost("GetVisitorMasterDetails")]
         [CheckMenuAccess("VIEW")]
         public IActionResult GetVisitorMasterDetails([FromBody] object input)
         {
             return Ok(ExecuteWithHandling(() =>
             {
-                var (outObj, rawData) = PrepareWrapperAndData<WrapperListData>(input ?? new { });
+                return ExecuteUniversalList(input, "ReactVisitorMasterDetails");
 
-                var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
-                var filterKeys = ApiHelper.GetFilteredKeys(data);
-
-                // Extract search, paging
-                var (pSearch, pageIndex, pageSize) = ApiHelper.GetSearchAndPagingObject(data);
-
-                // Step 2: Build SQL parameters (advanced dynamic approach)
-                var (paramList, pStatus, pMsg, pTotalCount, pWhere) = SqlParamBuilderWithAdvanced.BuildAdvanced(
-                    data: data,
-                    keys: filterKeys,
-                    mpSeatId: pJWT_MP_SEAT_ID,
-                    includeTotalCount: true,
-                    includeWhere: true,
-                    pageIndex: pageIndex,
-                    pageSize: pageSize
-                );
-
-
-                DataTable dt = _core.ExecProcDt("ReactVisitorMasterDetails", paramList.ToArray());
-                ApiHelper.SetDataTableListOutput(dt, outObj);
-                SetOutput(pStatus, pMsg, outObj);
-
-                // ✅ Apply pagination only if both values are set
-                if (pTotalCount != null && pageIndex.HasValue && pageSize.HasValue)
-                {
-                    PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString(), pageIndex.Value, pageSize.Value);
-                }
-
-                return outObj;
             }, nameof(GetVisitorMasterDetails), out _, skipTokenCheck: false));
         }
 
         [HttpPost("CrudVisitorDetails")]
         [CheckMenuAccess("AUTO")]
-        public IActionResult CrudVisitorDetails([FromForm] string input, [FromForm] List<IFormFile> VIS_INWARD_FILE, [FromForm] string VIS_WEBCAM_FILE=null)
+        public IActionResult CrudVisitorDetails([FromForm] string input, [FromForm] List<IFormFile> VIS_INWARD_FILE, [FromForm] string? VIS_WEBCAM_FILE=null)
         {
             return Ok(ExecuteWithHandling(() =>
             {
@@ -7421,8 +8134,8 @@ namespace Jabalpur_Office.Controllers
                 string flag = data.GetValueOrDefault("FLAG")?.ToString() ?? "";
                 string pVIS_REASON = data.GetValueOrDefault("VIS_REASON")?.ToString() ?? "";
 
-                string pInwardFilePath = string.Empty;
-                string pWebCamFilePath = string.Empty;
+                string? pInwardFilePath = string.Empty;
+                string? pWebCamFilePath = string.Empty;
 
 
                 // ---------------------------------------------
@@ -7431,31 +8144,17 @@ namespace Jabalpur_Office.Controllers
 
                 if (flag =="DELETE" || flag == "DELETE_IMAGE")
                 {
-                    string pInwardQry = @"SELECT VIS_INWARD_FILE_PATH FROM VISITOR  WHERE MP_SEAT_ID = @MP_SEAT_ID AND VIS_SRNO=@VIS_SRNO";
-                    // Get old MEDIA_DATE from DB (before update)
-                     pInwardFilePath = Convert.ToString(
-                         _core.ExecScalarText(
-                              pInwardQry,
-                               new[] {
-                                new SqlParameter("@MP_SEAT_ID", pJWT_MP_SEAT_ID),
-                                new SqlParameter("@VIS_SRNO", data["VIS_SRNO"]?.ToString())
+                    string? pInwardQry = @"SELECT VIS_INWARD_FILE_PATH FROM VISITOR  WHERE MP_SEAT_ID = @MP_SEAT_ID AND VIS_SRNO=@VIS_SRNO";
+                    
 
-                               }
-                          )
-                       );
-                    //string pWebCamQry = @"SELECT VIS_WEBCAM_FILE_PATH FROM VISITOR  WHERE MP_SEAT_ID = @MP_SEAT_ID AND VIS_SRNO=@VIS_SRNO";
-                    //// Get old MEDIA_DATE from DB (before update)
-                    //pWebCamFilePath = Convert.ToString(
-                    //    _core.ExecScalarText(
-                    //         pWebCamQry,
-                    //          new[] {
-                    //            new SqlParameter("@MP_SEAT_ID", pJWT_MP_SEAT_ID),
-                    //            new SqlParameter("@VIS_SRNO", data["VIS_SRNO"]?.ToString())
-
-                    //          }
-                    //     )
-                    //  );
-
+                    var inwardFilePathObj = _core.ExecScalarText(
+                       pInwardQry,
+                       new[] {
+                           new SqlParameter("@MP_SEAT_ID", pJWT_MP_SEAT_ID),
+                           new SqlParameter("@VIS_SRNO", data["VIS_SRNO"]?.ToString())
+                       }
+                    );
+                    pInwardFilePath = inwardFilePathObj != null ? Convert.ToString(inwardFilePathObj) : string.Empty;
                 }
 
 
@@ -7511,7 +8210,7 @@ namespace Jabalpur_Office.Controllers
                         @"SELECT VIS_INWARD_LETTER_NO FROM VISITOR
                           WHERE MP_SEAT_ID=@MP_SEAT_ID AND VIS_SRNO=@VIS_SRNO";
 
-                        string inwardNo = Convert.ToString(
+                        string? inwardNo = Convert.ToString(
                             _core.ExecScalarText(
                                 inwardQry,
                                 new[] {
@@ -7520,7 +8219,7 @@ namespace Jabalpur_Office.Controllers
                                 })
                         );
 
-                        outObj.ExtraData["VIS_INWARD_LETTER_NO"] = inwardNo;
+                        outObj.ExtraData["VIS_INWARD_LETTER_NO"] = inwardNo ?? string.Empty;
                     }
                     // -----------------------------------------
                     // 4B — INWARD FILE UPLOAD
@@ -7570,7 +8269,18 @@ namespace Jabalpur_Office.Controllers
                             file.CopyTo(stream);
                         }
 
-                        string vQryUpdateStatus = $"UPDATE VISITOR SET VIS_INWARD_DOCUMENT='" + fileName + "' ,VIS_INWARD_FILE_PATH='" + relativePath + "' WHERE MP_SEAT_ID='" + pJWT_MP_SEAT_ID + "' AND VIS_SRNO='" + outObj.RetID + "' ";
+                        string userId = pJWT_USERID.ToString();
+
+                        string vQryUpdateStatus = $@"
+                            {ApiHelper.GetSetContextInfoSql(userId)}
+  
+                            UPDATE VISITOR SET 
+                                   VIS_INWARD_DOCUMENT={SqlLiteral(fileName)}, 
+                                   VIS_INWARD_FILE_PATH={SqlLiteral(relativePath)},
+                                   VIS_UPDATE_ID ={SqlLiteral(userId)}, 
+                                   VIS_UPDATE_DATETIME =GETDATE() 
+                            WHERE MP_SEAT_ID={SqlLiteral(pJWT_MP_SEAT_ID.ToString())} 
+                                  AND VIS_SRNO={SqlLiteral(outObj.RetID.ToString())}";
                         _core.ExecNonQuery(vQryUpdateStatus);
                     }
 
@@ -7608,7 +8318,7 @@ namespace Jabalpur_Office.Controllers
                 // ---------------------------------------------
                 if (flag == "DELETE" || flag == "DELETE_IMAGE")
                 {
-                    DeletePhysicalFile(pInwardFilePath);
+                    DeletePhysicalFile(pInwardFilePath!);
                     DeletePhysicalFile(pWebCamFilePath);
                 }
 
@@ -7627,14 +8337,14 @@ namespace Jabalpur_Office.Controllers
             if (string.IsNullOrEmpty(relativePath))
                 return;
 
-            string physicalPath = Path.Combine(_settings.BasePath, relativePath.Replace("/", "\\"));
+            string? physicalPath = Path.Combine(_settings.BasePath, relativePath.Replace("/", "\\"));
 
             if (System.IO.File.Exists(physicalPath))
             {
                 System.IO.File.Delete(physicalPath);
 
-                string folder = Path.GetDirectoryName(physicalPath);
-                if (Directory.Exists(folder) && !Directory.EnumerateFileSystemEntries(folder).Any())
+                string? folder = Path.GetDirectoryName(physicalPath);
+                if (folder != null && Directory.Exists(folder) && !Directory.EnumerateFileSystemEntries(folder).Any())
                 {
                     Directory.Delete(folder, true);
                 }
@@ -7743,28 +8453,7 @@ namespace Jabalpur_Office.Controllers
                        ds.Tables[1].Rows[0]["COLUMN_JSON"]?.ToString() ?? "[]";
                 }
 
-                // LABEL LIST (Table 2)
-                //if (ds.Tables.Count > 2 && ds.Tables[2] != null)
-                //{
-
-                //    DataTable dt = ds.Tables[2];
-
-                //    var list = new List<Dictionary<string, object>>();
-
-                //    foreach (DataRow row in dt.Rows)
-                //    {
-                //        var dict = new Dictionary<string, object>();
-
-                //        foreach (DataColumn col in dt.Columns)
-                //        {
-                //            dict[col.ColumnName] = row[col];
-                //        }
-
-                //        list.Add(dict);
-                //    }
-
-                //    outObj.ExtraData["LABEL_LIST"] = list;
-                //}
+              
 
                 // ✅ Apply pagination only if both values are set
                 if (pTotalCount != null && pageIndex.HasValue && pageSize.HasValue)
@@ -7799,47 +8488,70 @@ namespace Jabalpur_Office.Controllers
 
 
 
+        //[HttpPost("GetReasonDetailsFormFieldData")]
+        //[CheckMenuAccess("VIEW")]
+        //public IActionResult GetReasonDetailsFormFieldData([FromBody] object input)
+        //{
+        //    return Ok(ExecuteWithHandling(() =>
+        //    {
+        //        var (outObj, rawData) = PrepareWrapperAndData<WrapperListData>(input ?? new { });
+
+        //        var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
+        //        var filterKeys = ApiHelper.GetFilteredKeys(data);
+
+        //        // Step 2: Build SQL parameters (advanced dynamic approach)
+        //        var (paramList, pStatus, pMsg, _, _) = SqlParamBuilderWithAdvanced.BuildAdvanced(
+        //            data: data,
+        //            keys: filterKeys,
+        //            mpSeatId: pJWT_MP_SEAT_ID,
+        //            includeTotalCount: false,
+        //            includeWhere: false
+
+        //        );
+
+        //        var pFORM_IS_DISABLE = new SqlParameter("@pFORM_IS_DISABLE", SqlDbType.VarChar,500)
+        //        {
+        //            Direction = ParameterDirection.Output
+        //        };
+        //        paramList.Add(pFORM_IS_DISABLE);
+
+        //        DataTable dt = _core.ExecProcDt("ReactReasonDetailsFormFieldData", paramList.ToArray());
+        //        ApiHelper.SetDataTableListOutput(dt, outObj);
+        //        // Read @pTotalAmount output value safely
+        //        if (pFORM_IS_DISABLE.Value != DBNull.Value)
+        //        {
+        //            outObj.ExtraData["FORM_IS_DISABLE"] = Convert.ToString(pFORM_IS_DISABLE.Value);
+        //        }
+
+        //        SetOutput(pStatus, pMsg, outObj);
+        //        return outObj;
+
+        //    }, nameof(GetReasonDetailsFormFieldData), out _, skipTokenCheck: false));
+
+
+        //}
+
         [HttpPost("GetReasonDetailsFormFieldData")]
         [CheckMenuAccess("VIEW")]
         public IActionResult GetReasonDetailsFormFieldData([FromBody] object input)
         {
             return Ok(ExecuteWithHandling(() =>
             {
-                var (outObj, rawData) = PrepareWrapperAndData<WrapperListData>(input ?? new { });
+                return ExecuteUniversalListWithoutPagination(input, "ReactReasonDetailsFormFieldData",
+                     new List<OutParamSpec>
+                       {
+                           new OutParamSpec
+                           {
+                               Name = "FORM_IS_DISABLE",
+                               Type = SqlDbType.VarChar,
+                               Size = 500
 
-                var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
-                var filterKeys = ApiHelper.GetFilteredKeys(data);
+                           }
+                        }
 
-                // Step 2: Build SQL parameters (advanced dynamic approach)
-                var (paramList, pStatus, pMsg, _, _) = SqlParamBuilderWithAdvanced.BuildAdvanced(
-                    data: data,
-                    keys: filterKeys,
-                    mpSeatId: pJWT_MP_SEAT_ID,
-                    includeTotalCount: false,
-                    includeWhere: false
-
-                );
-
-                var pFORM_IS_DISABLE = new SqlParameter("@pFORM_IS_DISABLE", SqlDbType.VarChar,500)
-                {
-                    Direction = ParameterDirection.Output
-                };
-                paramList.Add(pFORM_IS_DISABLE);
-
-                DataTable dt = _core.ExecProcDt("ReactReasonDetailsFormFieldData", paramList.ToArray());
-                ApiHelper.SetDataTableListOutput(dt, outObj);
-                // Read @pTotalAmount output value safely
-                if (pFORM_IS_DISABLE.Value != DBNull.Value)
-                {
-                    outObj.ExtraData["FORM_IS_DISABLE"] = Convert.ToString(pFORM_IS_DISABLE.Value);
-                }
-
-                SetOutput(pStatus, pMsg, outObj);
-                return outObj;
+                    );
 
             }, nameof(GetReasonDetailsFormFieldData), out _, skipTokenCheck: false));
-
-
         }
 
         [HttpPost("CrudVisitorReasonDetails")]
@@ -8271,45 +8983,96 @@ namespace Jabalpur_Office.Controllers
 
         }
 
+        //[HttpPost("GetVoterListDetails")]
+        //[CheckMenuAccess("VIEW")]
+        //public IActionResult GetVoterListDetails([FromBody] object input)
+        //{
+        //    return Ok(ExecuteWithHandling(() =>
+        //    {
+        //        var (outObj, rawData) = PrepareWrapperAndData<WrapperListData>(input ?? new { });
+
+        //        var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
+        //        var filterKeys = ApiHelper.GetFilteredKeys(data);
+
+        //        // Extract search, paging
+        //        var (pSearch, pageIndex, pageSize) = ApiHelper.GetSearchAndPagingObject(data);
+
+        //        // Step 2: Build SQL parameters (advanced dynamic approach)
+        //        var (paramList, pStatus, pMsg, pTotalCount, pWhere) = SqlParamBuilderWithAdvanced.BuildAdvanced(
+        //            data: data,
+        //            keys: filterKeys,
+        //            mpSeatId: pJWT_MP_SEAT_ID,
+        //            includeTotalCount: true,
+        //            includeWhere: true,
+        //            pageIndex: pageIndex,
+        //            pageSize: pageSize
+        //        );
+
+        //        DataTable dt = _core.ExecProcDt("ReactVoterListDetails", paramList.ToArray());
+        //        ApiHelper.SetDataTableListOutput(dt, outObj);
+        //        SetOutput(pStatus, pMsg, outObj);
+
+        //        // ✅ Apply pagination only if both values are set
+        //        if (pTotalCount != null && pageIndex.HasValue && pageSize.HasValue)
+        //        {
+        //            PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString() ?? "0", pageIndex.Value, pageSize.Value);
+        //        }
+
+        //        return outObj;
+        //    }, nameof(GetVoterListDetails), out _, skipTokenCheck: false));
+        //}
+
         [HttpPost("GetVoterListDetails")]
         [CheckMenuAccess("VIEW")]
-        public IActionResult GetVoterListDetails([FromBody] object input)
-        {
-            return Ok(ExecuteWithHandling(() =>
-            {
-                var (outObj, rawData) = PrepareWrapperAndData<WrapperListData>(input ?? new { });
+        public IActionResult GetVoterListDetails([FromBody] object input) {
 
-                var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
-                var filterKeys = ApiHelper.GetFilteredKeys(data);
+            return Ok(ExecuteWithHandling(() => {
 
-                // Extract search, paging
-                var (pSearch, pageIndex, pageSize) = ApiHelper.GetSearchAndPagingObject(data);
+                return ExecuteUniversalList(input, "ReactVoterListDetails",null, "VOTERLIST");
 
-                // Step 2: Build SQL parameters (advanced dynamic approach)
-                var (paramList, pStatus, pMsg, pTotalCount, pWhere) = SqlParamBuilderWithAdvanced.BuildAdvanced(
-                    data: data,
-                    keys: filterKeys,
-                    mpSeatId: pJWT_MP_SEAT_ID,
-                    includeTotalCount: true,
-                    includeWhere: true,
-                    pageIndex: pageIndex,
-                    pageSize: pageSize
-                );
-
-                DataTable dt = _core.ExecProcDt("ReactVoterListDetails", paramList.ToArray());
-                ApiHelper.SetDataTableListOutput(dt, outObj);
-                SetOutput(pStatus, pMsg, outObj);
-
-                // ✅ Apply pagination only if both values are set
-                if (pTotalCount != null && pageIndex.HasValue && pageSize.HasValue)
-                {
-                    PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString(), pageIndex.Value, pageSize.Value);
-                }
-
-                return outObj;
             }, nameof(GetVoterListDetails), out _, skipTokenCheck: false));
+
         }
 
+
+        //[HttpPost("GetKeyVotersDetails")]
+        //[CheckMenuAccess("VIEW")]
+        //public IActionResult GetKeyVotersDetails([FromBody] object input)
+        //{
+        //    return Ok(ExecuteWithHandling(() =>
+        //    {
+        //        var (outObj, rawData) = PrepareWrapperAndData<WrapperListData>(input ?? new { });
+
+        //        var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
+        //        var filterKeys = ApiHelper.GetFilteredKeys(data);
+
+        //        // Extract search, paging
+        //        var (pSearch, pageIndex, pageSize) = ApiHelper.GetSearchAndPagingObject(data);
+
+        //        // Step 2: Build SQL parameters (advanced dynamic approach)
+        //        var (paramList, pStatus, pMsg, pTotalCount, pWhere) = SqlParamBuilderWithAdvanced.BuildAdvanced(
+        //            data: data,
+        //            keys: filterKeys,
+        //            mpSeatId: pJWT_MP_SEAT_ID,
+        //            includeTotalCount: true,
+        //            includeWhere: true,
+        //            pageIndex: pageIndex,
+        //            pageSize: pageSize
+        //        );
+
+        //        DataTable dt = _core.ExecProcDt("ReactKeyVotersDetails", paramList.ToArray());
+        //        ApiHelper.SetDataTableListOutput(dt, outObj);
+        //        SetOutput(pStatus, pMsg, outObj);
+
+        //        // ✅ Apply pagination only if both values are set
+        //        if (pTotalCount != null && pageIndex.HasValue && pageSize.HasValue)
+        //        {
+        //            PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString() ?? "0", pageIndex.Value, pageSize.Value);
+        //        }
+
+        //        return outObj;
+        //    }, nameof(GetKeyVotersDetails), out _, skipTokenCheck: false));
+        //}
 
         [HttpPost("GetKeyVotersDetails")]
         [CheckMenuAccess("VIEW")]
@@ -8317,36 +9080,8 @@ namespace Jabalpur_Office.Controllers
         {
             return Ok(ExecuteWithHandling(() =>
             {
-                var (outObj, rawData) = PrepareWrapperAndData<WrapperListData>(input ?? new { });
+                return ExecuteUniversalList(input, "ReactKeyVotersDetails");
 
-                var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
-                var filterKeys = ApiHelper.GetFilteredKeys(data);
-
-                // Extract search, paging
-                var (pSearch, pageIndex, pageSize) = ApiHelper.GetSearchAndPagingObject(data);
-
-                // Step 2: Build SQL parameters (advanced dynamic approach)
-                var (paramList, pStatus, pMsg, pTotalCount, pWhere) = SqlParamBuilderWithAdvanced.BuildAdvanced(
-                    data: data,
-                    keys: filterKeys,
-                    mpSeatId: pJWT_MP_SEAT_ID,
-                    includeTotalCount: true,
-                    includeWhere: true,
-                    pageIndex: pageIndex,
-                    pageSize: pageSize
-                );
-
-                DataTable dt = _core.ExecProcDt("ReactKeyVotersDetails", paramList.ToArray());
-                ApiHelper.SetDataTableListOutput(dt, outObj);
-                SetOutput(pStatus, pMsg, outObj);
-
-                // ✅ Apply pagination only if both values are set
-                if (pTotalCount != null && pageIndex.HasValue && pageSize.HasValue)
-                {
-                    PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString(), pageIndex.Value, pageSize.Value);
-                }
-
-                return outObj;
             }, nameof(GetKeyVotersDetails), out _, skipTokenCheck: false));
         }
 
@@ -8377,43 +9112,55 @@ namespace Jabalpur_Office.Controllers
 
         }
 
+        //[HttpPost("GetTirthDetails")]
+        //[CheckMenuAccess("VIEW")]
+        //public IActionResult GetTirthDetails([FromBody] object input)
+        //{
+        //    return Ok(ExecuteWithHandling(() =>
+        //    {
+        //        var (outObj, rawData) = PrepareWrapperAndData<WrapperListData>(input ?? new { });
+
+        //        var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
+        //        var filterKeys = ApiHelper.GetFilteredKeys(data);
+
+        //        // Extract search, paging
+        //        var (pSearch, pageIndex, pageSize) = ApiHelper.GetSearchAndPagingObject(data);
+
+        //        // Step 2: Build SQL parameters (advanced dynamic approach)
+        //        var (paramList, pStatus, pMsg, pTotalCount, pWhere) = SqlParamBuilderWithAdvanced.BuildAdvanced(
+        //            data: data,
+        //            keys: filterKeys,
+        //            mpSeatId: pJWT_MP_SEAT_ID,
+        //            includeTotalCount: true,
+        //            includeWhere: true,
+        //            pageIndex: pageIndex,
+        //            pageSize: pageSize
+        //        );
+
+
+        //        DataTable dt = _core.ExecProcDt("ReactTirthDetails", paramList.ToArray());
+        //        ApiHelper.SetDataTableListOutput(dt, outObj);
+        //        SetOutput(pStatus, pMsg, outObj);
+
+        //        // ✅ Apply pagination only if both values are set
+        //        if (pTotalCount != null && pageIndex.HasValue && pageSize.HasValue)
+        //        {
+        //            PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString() ?? "0", pageIndex.Value, pageSize.Value);
+        //        }
+
+        //        return outObj;
+        //    }, nameof(GetTirthDetails), out _, skipTokenCheck: false));
+        //}
+
+
         [HttpPost("GetTirthDetails")]
         [CheckMenuAccess("VIEW")]
         public IActionResult GetTirthDetails([FromBody] object input)
         {
             return Ok(ExecuteWithHandling(() =>
             {
-                var (outObj, rawData) = PrepareWrapperAndData<WrapperListData>(input ?? new { });
+                return ExecuteUniversalList(input, "ReactTirthDetails");
 
-                var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
-                var filterKeys = ApiHelper.GetFilteredKeys(data);
-
-                // Extract search, paging
-                var (pSearch, pageIndex, pageSize) = ApiHelper.GetSearchAndPagingObject(data);
-
-                // Step 2: Build SQL parameters (advanced dynamic approach)
-                var (paramList, pStatus, pMsg, pTotalCount, pWhere) = SqlParamBuilderWithAdvanced.BuildAdvanced(
-                    data: data,
-                    keys: filterKeys,
-                    mpSeatId: pJWT_MP_SEAT_ID,
-                    includeTotalCount: true,
-                    includeWhere: true,
-                    pageIndex: pageIndex,
-                    pageSize: pageSize
-                );
-
-
-                DataTable dt = _core.ExecProcDt("ReactTirthDetails", paramList.ToArray());
-                ApiHelper.SetDataTableListOutput(dt, outObj);
-                SetOutput(pStatus, pMsg, outObj);
-
-                // ✅ Apply pagination only if both values are set
-                if (pTotalCount != null && pageIndex.HasValue && pageSize.HasValue)
-                {
-                    PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString(), pageIndex.Value, pageSize.Value);
-                }
-
-                return outObj;
             }, nameof(GetTirthDetails), out _, skipTokenCheck: false));
         }
 
@@ -8446,43 +9193,54 @@ namespace Jabalpur_Office.Controllers
         }
 
 
+        //[HttpPost("GetVisitorWithPeoplesDetails")]
+        //[CheckMenuAccess("VIEW")]
+        //public IActionResult GetVisitorWithPeoplesDetails([FromBody] object input)
+        //{
+        //    return Ok(ExecuteWithHandling(() =>
+        //    {
+        //        var (outObj, rawData) = PrepareWrapperAndData<WrapperListData>(input ?? new { });
+
+        //        var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
+        //        var filterKeys = ApiHelper.GetFilteredKeys(data);
+
+        //        // Extract search, paging
+        //        var (pSearch, pageIndex, pageSize) = ApiHelper.GetSearchAndPagingObject(data);
+
+        //        // Step 2: Build SQL parameters (advanced dynamic approach)
+        //        var (paramList, pStatus, pMsg, pTotalCount, pWhere) = SqlParamBuilderWithAdvanced.BuildAdvanced(
+        //            data: data,
+        //            keys: filterKeys,
+        //            mpSeatId: pJWT_MP_SEAT_ID,
+        //            includeTotalCount: true,
+        //            includeWhere: true,
+        //            pageIndex: pageIndex,
+        //            pageSize: pageSize
+        //        );
+
+
+        //        DataTable dt = _core.ExecProcDt("ReactVisitorWithPeopleMasterDetails", paramList.ToArray());
+        //        ApiHelper.SetDataTableListOutput(dt, outObj);
+        //        SetOutput(pStatus, pMsg, outObj);
+
+        //        // ✅ Apply pagination only if both values are set
+        //        if (pTotalCount != null && pageIndex.HasValue && pageSize.HasValue)
+        //        {
+        //            PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString() ?? "0", pageIndex.Value, pageSize.Value);
+        //        }
+
+        //        return outObj;
+        //    }, nameof(GetVisitorWithPeoplesDetails), out _, skipTokenCheck: false));
+        //}
+
         [HttpPost("GetVisitorWithPeoplesDetails")]
         [CheckMenuAccess("VIEW")]
         public IActionResult GetVisitorWithPeoplesDetails([FromBody] object input)
         {
             return Ok(ExecuteWithHandling(() =>
             {
-                var (outObj, rawData) = PrepareWrapperAndData<WrapperListData>(input ?? new { });
+                return ExecuteUniversalList(input, "ReactVisitorWithPeopleMasterDetails");
 
-                var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
-                var filterKeys = ApiHelper.GetFilteredKeys(data);
-
-                // Extract search, paging
-                var (pSearch, pageIndex, pageSize) = ApiHelper.GetSearchAndPagingObject(data);
-
-                // Step 2: Build SQL parameters (advanced dynamic approach)
-                var (paramList, pStatus, pMsg, pTotalCount, pWhere) = SqlParamBuilderWithAdvanced.BuildAdvanced(
-                    data: data,
-                    keys: filterKeys,
-                    mpSeatId: pJWT_MP_SEAT_ID,
-                    includeTotalCount: true,
-                    includeWhere: true,
-                    pageIndex: pageIndex,
-                    pageSize: pageSize
-                );
-
-
-                DataTable dt = _core.ExecProcDt("ReactVisitorWithPeopleMasterDetails", paramList.ToArray());
-                ApiHelper.SetDataTableListOutput(dt, outObj);
-                SetOutput(pStatus, pMsg, outObj);
-
-                // ✅ Apply pagination only if both values are set
-                if (pTotalCount != null && pageIndex.HasValue && pageSize.HasValue)
-                {
-                    PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString(), pageIndex.Value, pageSize.Value);
-                }
-
-                return outObj;
             }, nameof(GetVisitorWithPeoplesDetails), out _, skipTokenCheck: false));
         }
 
@@ -8574,46 +9332,55 @@ namespace Jabalpur_Office.Controllers
 
         }
 
+        //[HttpPost("GetProcedureColumnMappingTableDetails")]
+        //[CheckMenuAccess("VIEW")]
+        //public IActionResult GetProcedureColumnMappingTableDetails([FromBody] object input)
+        //{
+        //    return Ok(ExecuteWithHandling(() =>
+        //    {
+        //        var (outObj, rawData) = PrepareWrapperAndData<WrapperListData>(input ?? new { });
+
+        //        var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
+        //        var filterKeys = ApiHelper.GetFilteredKeys(data);
+
+        //        // Extract search, paging
+        //        var (pSearch, pageIndex, pageSize) = ApiHelper.GetSearchAndPagingObject(data);
+
+        //        // Step 2: Build SQL parameters (advanced dynamic approach)
+        //        var (paramList, pStatus, pMsg, pTotalCount, pWhere) = SqlParamBuilderWithAdvanced.BuildAdvanced(
+        //            data: data,
+        //            keys: filterKeys,
+        //            mpSeatId: pJWT_MP_SEAT_ID,
+        //            includeTotalCount: true,
+        //            includeWhere: true,
+        //            pageIndex: pageIndex,
+        //            pageSize: pageSize
+        //        );
+
+        //        DataTable dt = _core.ExecProcDt("ReactProcedureColumnMappingTableDetails", paramList.ToArray());
+        //        ApiHelper.SetDataTableListOutput(dt, outObj);
+        //        SetOutput(pStatus, pMsg, outObj);
+
+        //        // ✅ Apply pagination only if both values are set
+        //        if (pTotalCount != null && pageIndex.HasValue && pageSize.HasValue)
+        //        {
+        //            PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString() ?? "0", pageIndex.Value, pageSize.Value);
+        //        }
+
+        //        return outObj;
+        //    }, nameof(GetProcedureColumnMappingTableDetails), out _, skipTokenCheck: false));
+        //}
+
         [HttpPost("GetProcedureColumnMappingTableDetails")]
         [CheckMenuAccess("VIEW")]
         public IActionResult GetProcedureColumnMappingTableDetails([FromBody] object input)
         {
             return Ok(ExecuteWithHandling(() =>
             {
-                var (outObj, rawData) = PrepareWrapperAndData<WrapperListData>(input ?? new { });
+                return ExecuteUniversalList(input, "ReactProcedureColumnMappingTableDetails");
 
-                var data = ApiHelper.ToObjectDictionary(rawData); // Dictionary<string, object>
-                var filterKeys = ApiHelper.GetFilteredKeys(data);
-
-                // Extract search, paging
-                var (pSearch, pageIndex, pageSize) = ApiHelper.GetSearchAndPagingObject(data);
-
-                // Step 2: Build SQL parameters (advanced dynamic approach)
-                var (paramList, pStatus, pMsg, pTotalCount, pWhere) = SqlParamBuilderWithAdvanced.BuildAdvanced(
-                    data: data,
-                    keys: filterKeys,
-                    mpSeatId: pJWT_MP_SEAT_ID,
-                    includeTotalCount: true,
-                    includeWhere: true,
-                    pageIndex: pageIndex,
-                    pageSize: pageSize
-                );
-
-                DataTable dt = _core.ExecProcDt("ReactProcedureColumnMappingTableDetails", paramList.ToArray());
-                ApiHelper.SetDataTableListOutput(dt, outObj);
-                SetOutput(pStatus, pMsg, outObj);
-
-                // ✅ Apply pagination only if both values are set
-                if (pTotalCount != null && pageIndex.HasValue && pageSize.HasValue)
-                {
-                    PaginationHelper.ApplyPagination(outObj, pTotalCount.Value?.ToString(), pageIndex.Value, pageSize.Value);
-                }
-
-                return outObj;
             }, nameof(GetProcedureColumnMappingTableDetails), out _, skipTokenCheck: false));
         }
-
-
 
         [HttpPost("SendSMSService123")]
         public async Task<WrapperListData> SendSMSService123([FromBody] object input)
@@ -8639,8 +9406,8 @@ namespace Jabalpur_Office.Controllers
             {
                 // don’t populate DataList, just use dt for config
                 outObj.DataList = null;
-                string smsApiUrl = dt.Rows[0]["SMS_API"].ToString();
-                string smsBalApiUrl = dt.Rows[0]["SMS_BALANCE_API"].ToString();
+                string? smsApiUrl = dt.Rows[0]["SMS_API"].ToString();
+                string? smsBalApiUrl = dt.Rows[0]["SMS_BALANCE_API"].ToString();
 
                 if (!string.IsNullOrEmpty(smsApiUrl) && data.ContainsKey("MOBNO_LIST"))
                 {
@@ -8711,7 +9478,7 @@ namespace Jabalpur_Office.Controllers
                     };
                     // 📝 Log into DB
                     string flag = data.ContainsKey("FLAG") ? data["FLAG"]?.ToString() ?? "" : "";
-                    string MAS_ID = null;
+                    string? MAS_ID = null;
                     if (data.ContainsKey("MAS_ID") && !string.IsNullOrWhiteSpace(data["MAS_ID"]?.ToString()))
                     {
                         MAS_ID = data["MAS_ID"].ToString();
@@ -8912,7 +9679,7 @@ namespace Jabalpur_Office.Controllers
             if (outObj.StatusCode != 200 || dt == null || dt.Rows.Count == 0)
                 return outObj;
 
-            outObj.DataList = null;
+            outObj.DataList = new List<Dictionary<string, string>>(); //null;
 
             string? smsApiUrl = Convert.ToString(dt.Rows[0]["SMS_API"]);
             string? smsBalApiUrl = Convert.ToString(dt.Rows[0]["SMS_BALANCE_API"]);
