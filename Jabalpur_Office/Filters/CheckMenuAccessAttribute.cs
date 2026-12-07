@@ -229,6 +229,8 @@ namespace Jabalpur_Office.Filters
                                             "UPDATE_TRANSFER" => "U",
                                             "ATTENDED_STATUS" => "U",
                                             "UPDATE_VISIBLE_STATUS" => "U",
+                                            "UPDATE_POLLING_RELIEVER_DETAILS" => "U",
+                                            "UPDATE_BLO_BLA_DETAILS" => "U",
 
 
 
@@ -238,6 +240,8 @@ namespace Jabalpur_Office.Filters
                                             "DOA_DELETE" => "D",
                                             "DELETE_CATEGORY" => "D",
                                             "DELETE_GOOGLE_DRAFT_LETTER" => "D",
+                                            "DELETE_POLLING_RELIEVER_DETAILS" => "D",
+                                            "DELETE_BLO_BLA_DETAILS" => "D",
 
                                             _ => "VIEW"
                                         };
