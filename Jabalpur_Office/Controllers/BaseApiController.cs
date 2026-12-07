@@ -84,7 +84,24 @@ namespace Jabalpur_Office.Controllers
             bool isAnonymous = skipTokenCheck || IsCallerAnonymous();
             if (!isAnonymous && !CheckToken(out var loginResponse))
             {
-                return loginResponse as TResult;
+                //return loginResponse as TResult;
+
+                // Ensure non-null return
+                if (loginResponse is TResult result)
+                {
+                    return result;
+                }
+                else
+                {
+                    // Create a new TResult with error info if cast fails
+                    var errorResult = new TResult
+                    {
+                        StatusCode = loginResponse?.StatusCode ?? 401,
+                        Message = loginResponse?.Message ?? "Unauthorized: Missing or invalid token.",
+                        LoginStatus = pJWT_LOGIN_NAME
+                    };
+                    return errorResult;
+                }
             }
 
             try
@@ -134,7 +151,16 @@ namespace Jabalpur_Office.Controllers
                 baseOutObj.Message = "An unexpected server error occurred: " + ex.Message.ToString();
             }
 
-            return baseOutObj as TResult;
+            //return baseOutObj as TResult;
+
+            // baseOutObj is always non-null and of type TResult
+            return baseOutObj as TResult ?? new TResult
+            {
+                StatusCode = 500,
+                Message = "Unknown error occurred.",
+                LoginStatus = pJWT_LOGIN_NAME
+            };
+
         }
 
         protected async Task<IActionResult> ExecuteWithHandlingAsync<TResult>(
@@ -298,7 +324,10 @@ namespace Jabalpur_Office.Controllers
                 // ✅ If outObj.StatusCode != 200 or fileBytes is null → return JSON
                 if (outObj == null || outObj.StatusCode != 200 || fileBytes == null || fileBytes.Length == 0)
                 {
-                    return StatusCode(outObj.StatusCode != 0 ? outObj.StatusCode : 500, outObj);
+                    //return StatusCode(outObj.StatusCode != 0 ? outObj.StatusCode : 500, outObj);
+
+                    int statusCode = (outObj != null && outObj.StatusCode != 0) ? outObj.StatusCode : 500;
+                    return StatusCode(statusCode, outObj ?? new Product { StatusCode = statusCode, Message = "Unknown error occurred." });
                 }
 
                 // ✅ Success → return downloadable file
@@ -491,7 +520,7 @@ namespace Jabalpur_Office.Controllers
 
             // 2. Convert to object dictionary
             var data = ApiHelper.ToObjectDictionary(rawData);
-            if (apiflag == "APPEND_DETAILS_VISITOR" || apiflag == "API_WEB_PORTAL" || apiflag == "USER_DETAILS")
+            if (apiflag == "APPEND_DETAILS_VISITOR" || apiflag == "API_WEB_PORTAL" || apiflag == "USER_DETAILS" || apiflag == "VOTERLIST")
             {
                 data["USERID"] = pJWT_USERID;
             }
@@ -526,7 +555,13 @@ namespace Jabalpur_Office.Controllers
 
                     paramList.Add(p);
 
-                    outParams[spec.Name] = p;
+                    //outParams[spec.Name] = p;
+
+                    // After (null check for spec.Name):
+                    if (!string.IsNullOrEmpty(spec.Name))
+                    {
+                        outParams[spec.Name] = p;
+                    }
                 }
             }
 
@@ -548,7 +583,7 @@ namespace Jabalpur_Office.Controllers
             {
                 PaginationHelper.ApplyPagination(
                     outObj,
-                    pTotalCount.Value?.ToString(),
+                    pTotalCount.Value?.ToString() ?? "0",
                     pageIndex.Value,
                     pageSize.Value
                 );
@@ -558,13 +593,110 @@ namespace Jabalpur_Office.Controllers
             foreach (var item in outParams)
             {
                 var key = item.Key;
-                var val = item.Value.Value;
+                var rawVal = item.Value?.Value;
 
-                outObj.ExtraData[key] =
-                    val == DBNull.Value ? null : val;
+                if (key.Equals("GrandTotalBooth", StringComparison.OrdinalIgnoreCase))
+                {
+                    outObj.ExtraData["GRAND_TOTAL_BOOTHS"] =
+                        rawVal == null || rawVal == DBNull.Value
+                            ? 0
+                            : Convert.ToInt32(rawVal);
+                }
+                else { 
+                    string? value =
+                           rawVal == null || rawVal == DBNull.Value
+                           ? string.Empty
+                           : rawVal.ToString();
+                   
+                   outObj.ExtraData[key] = value ?? string.Empty;
+                }
+
             }
 
-            if (ds.Tables.Count > 1 && ds.Tables[1] != null && ds.Tables[1].Rows.Count > 0)
+            if (ds != null && ds.Tables.Count > 1 && ds.Tables[1] != null && ds.Tables[1].Rows.Count > 0)
+            {
+                outObj.ExtraData["COLUMN_LIST"] =
+                   ds.Tables[1].Rows[0]["COLUMN_JSON"]?.ToString() ?? "[]";
+            }
+            return outObj;
+        }
+
+
+        protected WrapperListData ExecuteUniversalListWithoutPagination(
+           object input,
+           string procName,
+           List<OutParamSpec>? outParamsSpec = null,  // 👈 fully dynamic OUT params
+           string? apiflag = null
+        )
+        {
+            // 1. Prepare wrapper & raw data
+            var (outObj, rawData) = PrepareWrapperAndData<WrapperListData>(input ?? new { });
+
+
+            // 2. Convert to object dictionary
+            var data = ApiHelper.ToObjectDictionary(rawData);
+            
+            var filterKeys = ApiHelper.GetFilteredKeys(data);
+
+
+            // 4. Build SQL parameters
+            var (paramList, pStatus, pMsg, _, _) =
+                SqlParamBuilderWithAdvanced.BuildAdvanced(
+                    data: data,
+                    keys: filterKeys,
+                    mpSeatId: pJWT_MP_SEAT_ID,
+                    includeTotalCount: false,
+                    includeWhere: false
+                );
+
+            // 5. Add DYNAMIC OUT PARAMS
+            Dictionary<string, SqlParameter> outParams = new();
+            if (outParamsSpec != null)
+            {
+                foreach (var spec in outParamsSpec)
+                {
+                    SqlParameter p =
+                        ApiHelper.CreateDynamicOutParam("@p" + spec.Name, spec.Type, spec.Size);
+
+                    paramList.Add(p);
+
+                    //outParams[spec.Name] = p;
+
+                    // After (null check for spec.Name):
+                    if (!string.IsNullOrEmpty(spec.Name))
+                    {
+                        outParams[spec.Name] = p;
+                    }
+                }
+            }
+
+            // 6. Execute stored procedure
+            DataSet ds = __core.ExecProcDs(procName, paramList.ToArray());
+            DataTable dt = (ds != null && ds.Tables.Count > 0) ? ds.Tables[0] : new DataTable();
+
+            // 7. Convert to output wrapper
+            ApiHelper.SetDataTableListOutput(dt, outObj);
+
+            // 8. Set output message + status
+            SetOutput(pStatus, pMsg, outObj);
+
+
+            // 9. Add OUT parameters to ExtraData
+            foreach (var item in outParams)
+            {
+                var key = item.Key;
+                var rawVal = item.Value?.Value;
+
+                string? value =
+                       rawVal == null || rawVal == DBNull.Value
+                       ? string.Empty
+                       : rawVal.ToString();
+
+                outObj.ExtraData[key] = value ?? string.Empty;
+
+            }
+
+            if (ds != null && ds.Tables.Count > 1 && ds.Tables[1] != null && ds.Tables[1].Rows.Count > 0)
             {
                 outObj.ExtraData["COLUMN_LIST"] =
                    ds.Tables[1].Rows[0]["COLUMN_JSON"]?.ToString() ?? "[]";
@@ -613,7 +745,12 @@ namespace Jabalpur_Office.Controllers
 
                     paramList.Add(p);
 
-                    outParams[spec.Name] = p;
+                    //outParams[spec.Name] = p;
+                    // After (null check for spec.Name):
+                    if (!string.IsNullOrEmpty(spec.Name))
+                    {
+                        outParams[spec.Name] = p;
+                    }
                 }
             }
 
